@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import http from 'http';
 import vm from 'vm';
+import crypto from 'crypto';
 import { execFileSync } from 'child_process';
 import { chromium } from 'playwright';
 
@@ -16,26 +17,7 @@ const isFastMode = labelsRaw
 
 const NVIDIA_BASE = 'https://integrate.api.nvidia.com/v1';
 const SUBPATH_PREFIX = '/app-preview';
-const LOCAL_BASE = `http://localhost:4173${SUBPATH_PREFIX}/`;
-const ROOT_DIR = process.cwd();
-
-const CORE_FILES = new Set(['index.html', 'style.css', 'app.js']);
-const BLOCKED_ROOT_FILES = new Set(['agent.mjs', 'package.json', 'package-lock.json', 'preview.png', 'build-log.md']);
-const EXTRA_FILE_REGEX = /^[a-zA-Z0-9_-]+\.(js|json|svg)$/i;
-
-const workLog = [];
-
-function translateErrorToHebrew(rawMsg) {
-  const dupMatch = rawMsg.match(/Identifier\s+'([^']+)'\s+has\s+already\s+been\s+declared/i);
-  if (dupMatch) {
-    return `שגיאת תחביר: המשתנה \`${dupMatch[1]}\` הוגדר פעמיים בקוד JavaScript.`;
-  }
-  if (/Cannot read properties of null|addEventListener/i.test(rawMsg)) {
-    return `שגיאת ריצה ב-JavaScript: ניסיון להצמיד מאזין אירועים (addEventListener) לאלמנט שלא נמצא ב-HTML.`;
-  }
-  if (/SyntaxError/i.test(rawMsg)) {
-    const detail = rawMsg.split('\n').find(l => /SyntaxError:/i.test(l)) || '';
-    return `שגיאת תחביר (SyntaxError) בקוד JavaScript${detail ? ` (${detail.trim()})` : ''}.`;
+const LOCAL_BASE = `http://localhost:4173${SUBPATH_PREFIX}/`; const ROOT_DIR = process.cwd();  const CORE_FILES = new Set(['index.html', 'style.css', 'app.js']); const BLOCKED_ROOT_FILES = new Set(['agent.mjs', 'package.json', 'package-lock.json', 'preview.png', 'build-log.md']); const EXTRA_FILE_REGEX = /^[a-zA-Z0-9_-]+\.(js\vert{}json\vert{}svg)$/i;  const workLog = [];  function translateErrorToHebrew(rawMsg) { const dupMatch = rawMsg.match(/Identifier\s+'([^']+)'\s+has\s+already\s+been\s+declared/i); if (dupMatch) { return `שגיאת תחביר: המשתנה \`${dupMatch[1]}\` הוגדר פעמיים בקוד JavaScript.`; } if (/Cannot read properties of null\vert{}addEventListener/i.test(rawMsg)) { return `שגיאת ריצה ב-JavaScript: ניסיון להצמיד מאזין אירועים (addEventListener) לאלמנט שלא נמצא ב-HTML.`; } if (/SyntaxError/i.test(rawMsg)) { const detail = rawMsg.split('\n').find(l => /SyntaxError:/i.test(l)) \vert{}\vert{} ''; return `שגיאת תחביר (SyntaxError) בקוד JavaScript${detail ? ` (${detail.trim()})` : ''}.`;
   }
   if (/locator\.click|locator\.evaluate|Timeout/i.test(rawMsg)) {
     return `לחיצה על כפתור בבדיקת הדפדפן התעכבה בזמן רינדור או גלילה של הממשק.`;
@@ -48,32 +30,12 @@ function translateErrorToHebrew(rawMsg) {
   }
   if (/Visual QA Bug/i.test(rawMsg)) {
     const reason = rawMsg.replace(/^Visual QA Bug\s*\(?FAIL:\s*/i, '').replace(/\)$/, '');
-    return `בדיקת הראייה (Visual QA) זיהתה בעיה ויזואלית בממשק: ${reason}`;
-  }
-  if (/truncated/i.test(rawMsg)) {
-    return `הקוד שנוצר נקטע באמצע בגלל מגבלת אורך הפלט.`;
-  }
-  if (/Dead Entry Button/i.test(rawMsg)) {
-    return `לחיצה על כפתור הכניסה הראשי לא שינתה את המסך.`;
-  }
-  return `תקלה טכנית בבדיקות: ${rawMsg.slice(0, 140)}`;
+    return `בדיקת הראייה (Visual QA) זיהתה בעיה ויזואלית בממשק: ${reason}`; } if (/truncated/i.test(rawMsg)) { return `הקוד שנוצר נקטע באמצע בגלל מגבלת אורך הפלט.`; } if (/Dead Entry Button/i.test(rawMsg)) { return `לחיצה על כפתור הכניסה הראשי לא שינתה את המסך.`; } return `תקלה טכנית בבדיקות: ${rawMsg.slice(0, 140)}`;
 }
 
 function writeWorkSummary(finalSuccess) {
-  const header = `### 🤖 יומן עבודה אוטומטי — ${title || 'עדכון אפליקציה'}\n\n`;
-  const statusLine = finalSuccess
-    ? `**סטטוס סופי:** ✅ הבנייה, בדיקות הדפדפן ובדיקת הראייה עברו בהצלחה!\n\n`
-    : `**סטטוס סופי:** ❌ הבנייה נכשלה לאחר מיצוי כל ניסיונות התיקון.\n\n`;
-  const bullets = workLog.map(item => `- ${item}`).join('\n');
-  const markdown = `${header}${statusLine}${bullets}\n`;
-
-  try {
-    fs.writeFileSync('build-log.md', markdown, 'utf8');
-  } catch (_) {}
-
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    try {
-      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n---\n`, 'utf8');
+  const header = `### 🤖 יומן עבודה אוטומטי — ${title \vert{}\vert{} 'עדכון אפליקציה'}\n\n`; const statusLine = finalSuccess ? `**סטטוס סופי:** ✅ הבנייה, בדיקות הדפדפן ובדיקת הראייה עברו בהצלחה!\n\n` : `**סטטוס סופי:** ❌ הבנייה נכשלה לאחר מיצוי כל ניסיונות התיקון.\n\n`; const bullets = workLog.map(item => `- ${item}`).join('\n');
+  const markdown = `${header}${statusLine}${bullets}\n`;  try { fs.writeFileSync('build-log.md', markdown, 'utf8'); } catch (_) {}  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n---\n`, 'utf8');
     } catch (_) {}
   }
 }
@@ -170,6 +132,85 @@ function sanitizeJsStringNewlines(code) {
   return out;
 }
 
+async function downloadTopicPhoto(rawQuery, fileName) {
+  const cleanQuery = decodeURIComponent(rawQuery.replace(/\+/g, ' ')).trim();
+  const headers = { 'User-Agent': 'AppBuilderAgent/1.0 (https://github.com)' };
+
+  try {
+    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanQuery + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json`;
+    const res = await fetch(apiUrl, { headers });
+    if (res.ok) {
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+      for (const page of pages) {
+        const imgUrl = page?.imageinfo?.[0]?.thumburl || page?.imageinfo?.[0]?.url;
+        if (!imgUrl || !/\.(jpe?g|png|webp)(\?|$)/i.test(imgUrl)) continue;
+        const imgRes = await fetch(imgUrl, { headers });
+        if (imgRes.ok) {
+          const buf = Buffer.from(await imgRes.arrayBuffer());
+          if (buf.length > 4000) {
+            fs.writeFileSync(path.resolve(ROOT_DIR, fileName), buf);
+            console.log(`📸 Downloaded real photo for "${cleanQuery}" -> ./${fileName}`);
+            return true;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.log(`⚠️ Wikimedia photo search failed for "${cleanQuery}": ${err.message}`);
+  }
+
+  try {
+    const fallbackUrl = `https://picsum.photos/seed/${encodeURIComponent(cleanQuery)}/640/360`;
+    const fbRes = await fetch(fallbackUrl);
+    if (fbRes.ok) {
+      const buf = Buffer.from(await fbRes.arrayBuffer());
+      if (buf.length > 4000) {
+        fs.writeFileSync(path.resolve(ROOT_DIR, fileName), buf);
+        console.log(`📸 Downloaded fallback photo for "${cleanQuery}" -> ./${fileName}`);
+        return true;
+      }
+    }
+  } catch (_) {}
+
+  return false;
+}
+
+async function resolvePhotoPlaceholders(filesObj) {
+  const tokenRegex = /photo:\/\/([^"'`\s<>()]+)/gi;
+  const uniqueTokens = new Set();
+
+  for (const content of Object.values(filesObj)) {
+    for (const match of content.matchAll(tokenRegex)) {
+      uniqueTokens.add(match[0]);
+    }
+  }
+
+  if (uniqueTokens.size === 0) return filesObj;
+
+  const replacementMap = new Map();
+  for (const token of uniqueTokens) {
+    const rawQuery = token.slice('photo://'.length);
+    const hash = crypto.createHash('md5').update(rawQuery.toLowerCase()).digest('hex').slice(0, 8);
+    const localFile = `asset-${hash}.jpg`;
+    const existsOnDisk = fs.existsSync(path.resolve(ROOT_DIR, localFile));
+    const ok = existsOnDisk || await downloadTopicPhoto(rawQuery, localFile);
+    if (ok) {
+      replacementMap.set(token, `./${localFile}`);
+    }
+  }
+
+  for (const [fileName, content] of Object.entries(filesObj)) {
+    let updated = content;
+    for (const [token, localPath] of replacementMap.entries()) {
+      updated = updated.split(token).join(localPath);
+    }
+    filesObj[fileName] = updated;
+  }
+
+  return filesObj;
+}
+
 if (!apiKey) {
   console.error("Missing NVIDIA_API_KEY secret!");
   process.exit(1);
@@ -210,8 +251,8 @@ function getRepoImageAssets(dir = '.', assets = []) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       getRepoImageAssets(fullPath, assets);
-    } else if (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(entry.name)) {
-      assets.push(fullPath.replace(/\\/g, '/'));
+    } else if (/\.(png|jpg|jpeg|webp|gif)$/i.test(entry.name)) {
+      assets.push(`./${fullPath.replace(/\\/g, '/')}`);
     }
   }
   return assets;
@@ -228,7 +269,7 @@ const contextStr = Object.entries(repoFiles)
   .join('\n\n');
 
 const localAssetsNote = existingImageAssets.length > 0
-  ? `\nExisting local image files in repository (DO NOT overwrite or drop references to these unless asked): ${existingImageAssets.join(', ')}`
+  ? `\nExisting local image files in repository (KEEP and reuse these exact paths — do NOT overwrite or drop them unless asked): ${existingImageAssets.join(', ')}`
   : '';
 
 const dataInstruction = shouldModifyData
@@ -254,14 +295,13 @@ CRITICAL OUTPUT & SPEED RULES:
 </file>
 ${dataInstruction}
 5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), Google Fonts ("Rubik" & "Heebo"), optional Lucide icons CDN (<script src="https://unpkg.com/lucide@latest"></script>), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
-6. "style.css" & VISUAL DESIGN CRAFT: High-craft dark mobile-first portrait UI (100dvh, rich depth with layered gradients, subtle glassmorphism cards, crisp 1px borders, strong typographic hierarchy, active press states, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
-   - PRESERVE EXISTING IMAGES ON UPDATES: When modifying an existing app, NEVER overwrite, regenerate, or change existing working \`Pollinations.ai\` URLs, \`seed\` numbers, \`DiceBear\` URLs, local image paths, or working inline \`<svg>\` illustrations unless the issue explicitly asks to replace or fix them. Changing a working \`seed\` forces slow regeneration and risks hitting rate limits.
-   - OPTIONAL FREE VISUAL ASSETS (choose freely between photos, avatars, and custom SVGs as best fits each UI element):
-     • Custom AI Scene/Hero (\`https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}\`): Use at most ONE per app (e.g., main hero banner), as Pollinations enforces a 45s rate limit on multiple concurrent requests.
-     • Character/User Avatars (\`https://api.dicebear.com/9.x/notionists/svg?seed={id}\`): Instant, unlimited SVGs for portraits and profiles.
-     • General Photography (\`https://picsum.photos/seed/{number}/600/360\`): Unlimited real photos — note that seeds are random (not keyword search), so use only where general atmospheric photography fits.
-     • Custom Inline \`<svg>\`: Ideal whenever an element needs specific, accurate visual details (diagrams, receipts, CCTV frames, chat logs, icons, or custom game graphics).
-     • Always give \`<img>\` tags \`object-fit: cover\`, explicit dimensions/aspect-ratio, and a dark surface background fallback so loading is seamless.
+6. "style.css" & REAL PHOTOGRAPHY VISUAL CRAFT: High-craft dark mobile-first portrait UI (100dvh, rich depth with layered gradients, subtle glassmorphism cards, crisp 1px borders, strong typographic hierarchy, active press states, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
+   - PRESERVE EXISTING IMAGES ON UPDATES: When modifying an existing app, NEVER overwrite or change existing working local \`./asset-*.jpg\` files, \`Pollinations.ai\` URLs, or \`DiceBear\` URLs unless explicitly asked to replace them.
+   - ALWAYS USE REAL PHOTOGRAPHS (NEVER draw primitive inline \`<svg>\` boxes/scenes for cards or photos!):
+     • Topic-Matched Real Photos (\`photo://concise+english+keywords\`): Use \`src="photo://security+camera+cctv"\`, \`src="photo://smartphone+screen+night"\`, \`src="photo://parking+garage+car"\`, etc. The build pipeline automatically searches, downloads, and replaces \`photo://...\` with real local \`.jpg\` photographs!
+     • Main Hero Banner (\`https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}\`): Use AT MOST ONE per app (main hero banner only, due to 45s rate limit).
+     • Character/Suspect/User Avatars (\`https://api.dicebear.com/9.x/notionists/svg?seed={id}\`): Instant, unlimited SVGs for portraits.
+     • Always give \`<img>\` tags \`object-fit: cover\`, explicit dimensions/aspect-ratio, and a dark surface background fallback.
 7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, ALWAYS use optional chaining (el?.addEventListener(...)) or null guards on every DOM query so a missing ID never throws TypeError, call \`window.lucide?.createIcons()\` after dynamic renders if Lucide icons are used, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
 8. STRING & SCOPE SAFETY: Always use backticks (\`...\`) for multi-word/localized/Hebrew strings in JS, NEVER use single quotes ('...') or unescaped double quotes around Hebrew text/acronyms, and NEVER declare the same top-level const/let identifier twice in app.js.`;
 
@@ -626,7 +666,11 @@ function startLocalServer(port = 4173) {
     '.mjs': 'text/javascript',
     '.css': 'text/css',
     '.json': 'application/json',
-    '.svg': 'image/svg+xml'
+    '.svg': 'image/svg+xml',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.webp': 'image/webp'
   };
   const server = http.createServer((req, res) => {
     const cleanUrl = req.url.split('?')[0];
@@ -641,7 +685,10 @@ function startLocalServer(port = 4173) {
       return res.end('Not found');
     }
     const ext = path.extname(safePath);
-    res.writeHead(200, { 'Content-Type': `${mime[ext] || 'text/plain'}; charset=utf-8` });
+    const contentType = ['.html', '.js', '.mjs', '.css', '.json', '.svg'].includes(ext)
+      ? `${mime[ext]}; charset=utf-8`
+      : (mime[ext] || 'application/octet-stream');
+    res.writeHead(200, { 'Content-Type': contentType });
     fs.createReadStream(safePath).pipe(res);
   });
   return new Promise(resolve => server.listen(port, () => resolve(server)));
@@ -927,6 +974,8 @@ for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       ? sanitizeJsStringNewlines(content)
       : content;
   }
+
+  await resolvePhotoPlaceholders(validExtracted);
 
   const writtenFiles = [];
   for (const [fileName, content] of Object.entries(validExtracted)) {

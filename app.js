@@ -7,6 +7,8 @@ const state = {
   scanned: new Set(),
   pinned: new Set(),
   contradictions: new Set(),
+  board: { x: 0, y: 0, scale: 1 },
+  connections: [],
   cases: {
     '409': {
       title: 'תיק #409 — הלילה שבו נעלם היהלום הכחול',
@@ -14,11 +16,11 @@ const state = {
       motive: 'גניבת יהלום למכירה בשוק השחור',
       smokingGun: 'keycard-log',
       evidence: [
-        { id: 'security-still', title: 'תמונת אבטחה', text: 'מצלמה קלטה דמות ליד הכספת ב-21:55', hint: 'הדמות לבשת כפפות טכנאי', art: 'rain-slicked Tel Aviv museum gallery at night with a glowing empty vault', seed: 101 },
-        { id: 'chat-log', title: 'הודעות נמחקו', text: 'צ\'אט בין האוצר לטכנאי על גישה למערכת', hint: 'נמחק דקות לפני הפסקת החשמל', art: 'encrypted smartphone screen with deleted messages noir', seed: 102 },
-        { id: 'receipt', title: 'קבלת חניה', text: 'רכב של האספן יצא ב-22:10', hint: 'האספן טען שנשאר בגלריה', art: 'underground parking receipt crumpled on concrete noir', seed: 103 },
-        { id: 'keycard-log', title: 'יומן כרטיס גישה', text: 'כרטיס הטכנאי פתח דלת קומה 3 ב-22:00', hint: 'סותר את טענתו שהיה במוסך', art: 'security camera frame with timestamp overlay noir', seed: 104 },
-        { id: 'lab-report', title: 'דוח מעבדה', text: 'שרידי אבק יהלום על כפפות טכנאי', hint: 'הוכחה פיזית ישירה', art: 'shattered glass display case with diamond dust noir', seed: 105 }
+        { id: 'security-still', title: 'תמונת אבטחה', text: 'מצלמה קלטה דמות ליד הכספת ב-21:55', hint: 'הדמות לבשת כפפות טכנאי', art: './asset-17734b4a.jpg', seed: 101 },
+        { id: 'chat-log', title: 'הודעות נמחקו', text: 'צ\'אט בין האוצר לטכנאי על גישה למערכת', hint: 'נמחק דקות לפני הפסקת החשמל', art: './asset-fe69613e.jpg', seed: 102 },
+        { id: 'receipt', title: 'קבלת חניה', text: 'רכב של האספן יצא ב-22:10', hint: 'האספן טען שנשאר בגלריה', art: './asset-76eb98fa.jpg', seed: 103 },
+        { id: 'keycard-log', title: 'יומן כרטיס גישה', text: 'כרטיס הטכנאי פתח דלת קומה 3 ב-22:00', hint: 'סותר את טענתו שהיה במוסך', art: './asset-d7f26926.jpg', seed: 104 },
+        { id: 'lab-report', title: 'דוח מעבדה', text: 'שרידי אבק יהלום על כפפות טכנאי', hint: 'הוכחה פיזית ישירה', art: './asset-dc5f59f1.jpg', seed: 105 }
       ],
       suspects: [
         { id: 'curator', name: 'אוצר הגלריה', alibi: 'הייתי באירוע VIP עד 22:30', pressure: 0, shattered: false, seed: 201 },
@@ -44,11 +46,11 @@ const state = {
       motive: 'נקמה על פיטורים מהשייט',
       smokingGun: 'captain-log',
       evidence: [
-        { id: 'yacht-photo', title: 'תמונת היאכטה', text: 'ספינה עגנה במרינה בהרצליה ב-23:00', hint: 'אורות דולקים בסיפון העליון', art: 'luxury yacht at night Herzliya marina noir', seed: 301 },
-        { id: 'letter', title: 'המכתב האחרון', text: 'מכתב התפטרות נמצא בתא הקברניט', hint: 'נכתב שעה לפני ההיעלמות', art: 'handwritten resignation letter on wooden desk noir', seed: 302 },
-        { id: 'captain-log', title: 'יומן הקברניט', text: 'רישום יציאה ב-23:45 למים בינלאומיים', hint: 'סותר את טענת הצוות על עגינה', art: 'leather captain logbook with ink stains noir', seed: 303 },
-        { id: 'radio-log', title: 'יומן רדיו ימי', text: 'קריאת מצוקה אחרונה ב-00:10', hint: 'הקברניט דיווח על שריפה בסיפון', art: 'marine radio device with frequency dial noir', seed: 304 },
-        { id: 'life-jacket', title: 'חליפת הצלה', text: 'נמצאה ריקה על החוף ב-06:00', hint: 'סימני גרירה בחול הרטוב', art: 'orange life jacket on wet sand dawn noir', seed: 305 }
+        { id: 'yacht-photo', title: 'תמונת היאכטה', text: 'ספינה עגנה במרינה בהרצליה ב-23:00', hint: 'אורות דולקים בסיפון העליון', art: './asset-5f8e0b34.jpg', seed: 301 },
+        { id: 'letter', title: 'המכתב האחרון', text: 'מכתב התפטרות נמצא בתא הקברניט', hint: 'נכתב שעה לפני ההיעלמות', art: './asset-23ef9bbf.jpg', seed: 302 },
+        { id: 'captain-log', title: 'יומן הקברניט', text: 'רישום יציאה ב-23:45 למים בינלאומיים', hint: 'סותר את טענת הצוות על עגינה', art: './asset-f2b21075.jpg', seed: 303 },
+        { id: 'radio-log', title: 'יומן רדיו ימי', text: 'קריאת מצוקה אחרונה ב-00:10', hint: 'הקברניט דיווח על שריפה בסיפון', art: './asset-77583371.jpg', seed: 304 },
+        { id: 'life-jacket', title: 'חליפת הצלה', text: 'נמצאה ריקה על החוף ב-06:00', hint: 'סימני גרירה בחול הרטוב', art: './asset-beb6aa60.jpg', seed: 305 }
       ],
       suspects: [
         { id: 'captain', name: 'הקברניט', alibi: 'הייתי בגשר הפיקוד כל הלילה', pressure: 0, shattered: false, seed: 401 },
@@ -71,10 +73,7 @@ const state = {
 
 function init() {
   renderHUD();
-  renderHero();
-  renderEvidence();
-  renderTimeline();
-  renderSuspectSelector();
+  renderBoard();
   bindUI();
   window.lucide?.createIcons();
 }
@@ -106,140 +105,260 @@ function renderHUD() {
   if (val) val.textContent = `${pct}%`;
 }
 
-function renderHero() {
+function boardItemX(id, type) {
   const c = getCase();
-  const el = document.getElementById('hero-title');
-  if (el) el.textContent = c.title;
+  const items = type === 'suspect' ? c.suspects : c.evidence;
+  const idx = items.findIndex(i => i.id === id);
+  const count = items.length;
+  const col = idx % 3;
+  const row = Math.floor(idx / 3);
+  return { x: 120 + col * 260, y: 120 + row * 220 };
 }
 
-function evidenceArtSvg(ev) {
-  const svgs = {
-    'security-still': `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <rect width="600" height="360" fill="#0b1020"/>
-        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
-        <rect x="60" y="60" width="480" height="240" fill="#000"/>
-        <rect x="80" y="80" width="440" height="200" fill="#050505" opacity="0.6"/>
-        <text x="300" y="180" font-family="monospace" font-size="14" fill="#38bdf8" text-anchor="middle">CCTV 21:55</text>
-        <rect x="250" y="140" width="100" height="80" fill="none" stroke="#ef4444" stroke-width="3"/>
-        <circle cx="300" cy="180" r="6" fill="#ef4444"/>
-      </svg>`,
-    'chat-log': `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <rect width="600" height="360" fill="#0b1020"/>
-        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
-        <rect x="60" y="60" width="480" height="240" fill="#000"/>
-        <rect x="80" y="80" width="440" height="60" rx="6" fill="#1f2937"/>
-        <rect x="80" y="160" width="300" height="60" rx="6" fill="#1f2937" opacity="0.3"/>
-        <line x1="80" y1="190" x2="380" y2="190" stroke="#ef4444" stroke-width="4"/>
-        <text x="300" y="300" font-family="monospace" font-size="14" fill="#38bdf8" text-anchor="middle">DELETED LOGS</text>
-      </svg>`,
-    'receipt': `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <rect width="600" height="360" fill="#0b1020"/>
-        <rect x="240" y="60" width="120" height="240" rx="4" fill="#111827" stroke="#1f2937" stroke-width="2"/>
-        <rect x="260" y="80" width="80" height="20" fill="#38bdf8" opacity="0.2"/>
-        <rect x="260" y="110" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
-        <rect x="260" y="140" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
-        <rect x="260" y="170" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
-        <rect x="260" y="200" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
-        <rect x="260" y="230" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
-        <text x="300" y="300" font-family="monospace" font-size="12" fill="#ef4444" text-anchor="middle">22:10 EXIT</text>
-      </svg>`,
-    'keycard-log': `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <rect width="600" height="360" fill="#0b1020"/>
-        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
-        <rect x="60" y="60" width="480" height="240" fill="#000"/>
-        <rect x="80" y="80" width="440" height="40" rx="4" fill="#1f2937"/>
-        <rect x="80" y="140" width="440" height="100" rx="4" fill="#1f2937" opacity="0.3"/>
-        <text x="300" y="120" font-family="monospace" font-size="14" fill="#38bdf8" text-anchor="middle">ACCESS LOG FLOOR 3</text>
-        <text x="300" y="200" font-family="monospace" font-size="14" fill="#ef4444" text-anchor="middle">22:00 SWIPE</text>
-      </svg>`,
-    'lab-report': `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <rect width="600" height="360" fill="#0b1020"/>
-        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
-        <rect x="60" y="60" width="480" height="240" fill="#000"/>
-        <rect x="100" y="100" width="400" height="160" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
-        <circle cx="300" cy="180" r="40" fill="none" stroke="#ef4444" stroke-width="4"/>
-        <text x="300" y="185" font-family="monospace" font-size="14" fill="#ef4444" text-anchor="middle">DIAMOND DUST</text>
-      </svg>`
-  };
-  return svgs[ev.id] || svgs['security-still'];
-}
-
-function renderEvidence() {
+function renderBoard() {
   const c = getCase();
   const el = document.getElementById('evidence-grid');
   if (!el) return;
-  el.innerHTML = c.evidence.map(ev => {
-    const isScanned = state.scanned.has(ev.id);
-    const isPinned = state.pinned.has(ev.id);
-    const isSelected = state.selectedEvidence === ev.id;
-    const status = isScanned ? (state.contradictions.has(ev.id) ? 'status-contradiction' : 'status-scanned') : 'status-new';
-    const statusText = isScanned ? (state.contradictions.has(ev.id) ? 'סותר אליבי' : 'נסרק') : 'חדש';
-    return `
-      <div class="evidence-item ${isSelected ? 'selected' : ''}" data-id="${ev.id}">
-        <div class="evidence-art">${evidenceArtSvg(ev)}</div>
-        <div class="evidence-stamp">סודי ביותר</div>
-        <div class="evidence-body">
-          <div class="evidence-title rtl-text">${ev.title}</div>
-          <div class="evidence-text rtl-text">${ev.text}</div>
-        </div>
-        <div class="evidence-status ${status}" title="${statusText}">${statusText}</div>
-      </div>
-    `;
-  }).join('');
-  el.querySelectorAll('.evidence-item').forEach(item => {
-    item.addEventListener('click', () => openBottomSheet(item.dataset.id));
+  el.innerHTML = '';
+  const viewport = document.createElement('div');
+  viewport.className = 'board-viewport';
+  viewport.style.transform = `translate(${state.board.x}px, ${state.board.y}px) scale(${state.board.scale})`;
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.className = 'board-strings';
+  svg.style.position = 'absolute';
+  svg.style.inset = '0';
+  svg.style.pointerEvents = 'none';
+  svg.style.width = '100%';
+  svg.style.height = '100%';
+
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+  filter.setAttribute('id', 'yarn-glow');
+  filter.innerHTML = `<feGaussianBlur stdDeviation="1.5" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/>`;
+  defs.appendChild(filter);
+  svg.appendChild(defs);
+
+  const allItems = [];
+  c.evidence.forEach(ev => allItems.push({ id: ev.id, type: 'evidence', pos: boardItemX(ev.id, 'evidence') }));
+  c.suspects.forEach(s => allItems.push({ id: s.id, type: 'suspect', pos: boardItemX(s.id, 'suspect') }));
+
+  allItems.forEach(item => {
+    const pin = document.createElement('div');
+    pin.className = `board-pin ${item.type}`;
+    pin.dataset.id = item.id;
+    pin.style.left = `${item.pos.x}px`;
+    pin.style.top = `${item.pos.y}px`;
+    pin.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFocus(item.type === 'evidence' ? item.id : null, item.type === 'suspect' ? item.id : null);
+    });
+    viewport.appendChild(pin);
+
+    const img = document.createElement('img');
+    img.className = 'board-photo';
+    img.src = item.type === 'evidence' ? getEvidence(item.id).art : `https://api.dicebear.com/9.x/notionists/svg?seed=${getSuspect(item.id).seed}`;
+    img.alt = item.type === 'evidence' ? getEvidence(item.id).title : getSuspect(item.id).name;
+    img.loading = 'lazy';
+    pin.appendChild(img);
+
+    const cap = document.createElement('div');
+    cap.className = 'board-caption';
+    cap.textContent = item.type === 'evidence' ? getEvidence(item.id).title : getSuspect(item.id).name;
+    pin.appendChild(cap);
+
+    const pushpin = document.createElement('div');
+    pushpin.className = 'pushpin';
+    pin.appendChild(pushpin);
   });
+
+  state.connections.forEach(conn => {
+    const a = allItems.find(i => i.id === conn.a && i.type === conn.typeA);
+    const b = allItems.find(i => i.id === conn.b && i.type === conn.typeB);
+    if (!a || !b) return;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const x1 = a.pos.x + 24, y1 = a.pos.y + 24;
+    const x2 = b.pos.x + 24, y2 = b.pos.y + 24;
+    const cp1x = (x1 + x2) / 2 + 40, cp1y = (y1 + y2) / 2 - 60;
+    const cp2x = (x1 + x2) / 2 - 40, cp2y = (y1 + y2) / 2 + 60;
+    path.setAttribute('d', `M ${x1} ${y1} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${y2}`);
+    path.setAttribute('stroke', 'var(--crimson)');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('filter', 'url(#yarn-glow)');
+    svg.appendChild(path);
+  });
+
+  viewport.appendChild(svg);
+  el.appendChild(viewport);
+
+  const centerBtn = document.createElement('button');
+  centerBtn.className = 'interaction-btn board-center-btn';
+  centerBtn.textContent = 'מרכז לוח';
+  centerBtn.addEventListener('click', centerBoard);
+  el.appendChild(centerBtn);
+
+  initBoardPan(viewport);
 }
 
-function renderTimeline() {
+function initBoardPan(viewport) {
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  const getClient = (e) => e.touches ? e.touches[0] : e;
+  const start = (e) => {
+    isPanning = true;
+    startX = getClient(e).clientX - state.board.x;
+    startY = getClient(e).clientY - state.board.y;
+    viewport.style.cursor = 'grabbing';
+  };
+  const move = (e) => {
+    if (!isPanning) return;
+    e.preventDefault();
+    state.board.x = getClient(e).clientX - startX;
+    state.board.y = getClient(e).clientY - startY;
+    viewport.style.transform = `translate(${state.board.x}px, ${state.board.y}px) scale(${state.board.scale})`;
+  };
+  const end = () => { isPanning = false; viewport.style.cursor = 'grab'; };
+  viewport.addEventListener('pointerdown', start);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+
+function centerBoard() {
+  state.board.x = 0;
+  state.board.y = 0;
+  state.board.scale = 1;
+  const viewport = document.querySelector('.board-viewport');
+  if (viewport) viewport.style.transform = `translate(0, 0) scale(1)`;
+}
+
+function addConnection(typeA, idA, typeB, idB) {
+  if (state.connections.some(c => c.typeA === typeA && c.a === idA && c.typeB === typeB && c.b === idB)) return;
+  state.connections.push({ typeA, a: idA, typeB, b: idB });
+  renderBoard();
+}
+
+function openFocus(evId, suspectId) {
+  state.selectedEvidence = evId;
+  state.selectedSuspect = suspectId;
+  const sheet = document.getElementById('bottom-sheet');
+  if (!sheet) return;
+  if (evId) {
+    const ev = getEvidence(evId);
+    document.getElementById('sheet-art').innerHTML = `<img src="${ev.art}" alt="${ev.title}" class="sheet-art-img">`;
+    document.getElementById('sheet-title').textContent = ev.title;
+    document.getElementById('sheet-text').textContent = ev.text;
+  } else if (suspectId) {
+    const s = getSuspect(suspectId);
+    document.getElementById('sheet-art').innerHTML = `<img src="https://api.dicebear.com/9.x/notionists/svg?seed=${s.seed}" alt="${s.name}" class="sheet-art-img">`;
+    document.getElementById('sheet-title').textContent = s.name;
+    document.getElementById('sheet-text').textContent = s.alibi;
+  }
+  const btnForensic = document.getElementById('btn-forensic');
+  const btnConfront = document.getElementById('btn-confront');
+  if (btnForensic) btnForensic.onclick = (e) => { e.stopPropagation(); toggleForensic(evId || suspectId); };
+  if (btnConfront) btnConfront.onclick = (e) => { e.stopPropagation(); closeBottomSheet(); openInterrogation(suspectId, evId); };
+  sheet.classList.remove('hidden');
+}
+
+function closeBottomSheet() {
+  document.getElementById('bottom-sheet')?.classList.add('hidden');
+}
+
+function toggleForensic(id) {
+  if (state.scanned.has(id)) {
+    state.scanned.delete(id);
+    state.score = Math.max(0, state.score - 10);
+  } else {
+    state.scanned.add(id);
+    state.score += 10;
+  }
+  renderHUD();
+  renderBoard();
+  const sheet = document.getElementById('bottom-sheet');
+  if (!sheet.classList.contains('hidden')) {
+    showToast(state.scanned.has(id) ? 'הסריקה בוצעה' : 'הסריקה בוטלה');
+  }
+}
+
+function openInterrogation(suspectId, evidenceId) {
+  const s = getSuspect(suspectId || state.selectedSuspect);
+  if (!s) return;
+  state.selectedSuspect = s.id;
+  if (evidenceId) state.selectedEvidence = evidenceId;
+  document.getElementById('drawer-alibi-text').textContent = s.alibi;
+  document.getElementById('pulse-fill').style.width = `${s.pressure}%`;
+  document.getElementById('pulse-value').textContent = `${s.pressure} BPM`;
+  renderClueChips();
+  document.getElementById('drawer-result').classList.add('hidden');
+  document.getElementById('interrogation-drawer').classList.remove('hidden');
+  renderSuspectSelector();
+  renderSuspectDossier();
+}
+
+function closeInterrogation() {
+  document.getElementById('interrogation-drawer')?.classList.add('hidden');
+}
+
+function renderClueChips() {
   const c = getCase();
-  const el = document.getElementById('timeline-container');
+  const el = document.getElementById('drawer-clues-list');
   if (!el) return;
-  el.innerHTML = c.timeline.map((t, i) => {
-    const links = c.contradictions.filter(cn => cn.a === t.time || cn.b === t.time);
-    const hasLink = links.length > 0;
-    const isConflict = state.contradictions.has(t.time);
-    const linkHtml = hasLink ? `<button class="timeline-link ${isConflict ? 'active' : ''}" data-index="${i}">קשר סתירה</button>` : '';
-    return `
-      <div class="timeline-item ${isConflict ? 'conflict' : ''}" data-index="${i}">
-        <span class="timeline-time mono">${t.time}</span>
-        <span class="rtl-text timeline-event">${t.event}</span>
-        ${linkHtml}
-      </div>
-    `;
+  el.innerHTML = c.evidence.map(ev => {
+    const active = state.selectedEvidence === ev.id;
+    const scanned = state.scanned.has(ev.id);
+    return `<button class="clue-chip ${active ? 'active' : ''} ${!scanned ? 'opacity-50' : ''}" data-id="${ev.id}" ${!scanned ? 'disabled' : ''}>${ev.title}</button>`;
   }).join('');
-  el.querySelectorAll('.timeline-link').forEach(btn => {
+  el.querySelectorAll('.clue-chip').forEach(btn => {
+    if (btn.disabled) return;
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const index = Number(btn.dataset.index);
-      toggleContradiction(index);
+      state.selectedEvidence = btn.dataset.id;
+      renderClueChips();
     });
   });
 }
 
-function toggleContradiction(index) {
+function presentEvidence() {
   const c = getCase();
-  const t = c.timeline[index];
-  const cn = c.contradictions.find(cn => cn.a === t.time || cn.b === t.time);
-  if (!cn) return;
-  const other = cn.a === t.time ? cn.b : cn.a;
-  if (state.contradictions.has(t.time)) {
-    state.contradictions.delete(t.time);
-    state.contradictions.delete(other);
-    state.score = Math.max(0, state.score - 20);
-  } else {
-    state.contradictions.add(t.time);
-    state.contradictions.add(other);
-    state.score += 20;
+  const s = getSuspect(state.selectedSuspect);
+  const ev = getEvidence(state.selectedEvidence);
+  if (!s || !ev) {
+    showToast('בחר חשוד וראיה');
+    return;
   }
-  renderTimeline();
+  const contradicts = (s.id === 'technician' && ev.id === 'keycard-log') ||
+                      (s.id === 'collector' && ev.id === 'receipt') ||
+                      (s.id === 'captain' && ev.id === 'captain-log') ||
+                      (s.id === 'first-mate' && ev.id === 'captain-log');
+  if (contradicts) {
+    s.shattered = true;
+    s.pressure = 100;
+    state.score += 50;
+    state.contradictions.add(ev.id);
+    addConnection('evidence', ev.id, 'suspect', s.id);
+    showResult(`האליבי נשבר! ${s.name} נשבר תחת הלחץ.`, true);
+  } else {
+    s.pressure = Math.min(100, s.pressure + 25);
+    showResult('הראיה לא סותרת את האליבי.', false);
+  }
+  document.getElementById('pulse-fill').style.width = `${s.pressure}%`;
+  document.getElementById('pulse-value').textContent = `${s.pressure} BPM`;
   renderHUD();
-  showToast(`נרשמה סתירה: ${cn.label}`);
+  renderSuspectSelector();
+  renderSuspectDossier();
+  renderBoard();
+}
+
+function showResult(text, success) {
+  const el = document.getElementById('drawer-result');
+  el.classList.remove('hidden');
+  el.innerHTML = `
+    <div style="padding:1rem;border-radius:0.6rem;background:${success ? 'rgba(239,68,68,0.15)' : 'rgba(56,189,248,0.1)'};border:1px solid ${success ? 'var(--crimson)' : 'var(--cyan)'};color:${success ? 'var(--crimson)' : 'var(--cyan)'};font-weight:700;">
+      ${text}
+    </div>
+  `;
 }
 
 function renderSuspectSelector() {
@@ -287,153 +406,15 @@ function renderSuspectDossier() {
     </div>
   `;
   const btn = el.querySelector('#btn-present-evidence');
-  if (btn) btn.addEventListener('click', () => openInterrogation(s.id));
-}
-
-function openBottomSheet(evId) {
-  const ev = getEvidence(evId);
-  if (!ev) return;
-  state.selectedEvidence = evId;
-  document.getElementById('sheet-art').innerHTML = evidenceArtSvg(ev);
-  document.getElementById('sheet-title').textContent = ev.title;
-  document.getElementById('sheet-text').textContent = ev.text;
-  const cluesEl = document.getElementById('sheet-clues');
-  const isScanned = state.scanned.has(evId);
-  cluesEl.classList.toggle('hidden', !isScanned);
-  if (isScanned) {
-    cluesEl.innerHTML = `
-      <h4>ממצאי מעבדה</h4>
-      <div class="clue-item rtl-text">${ev.hint}</div>
-      <div class="clue-item rtl-text">חותמת זמן מטאדטאז ועקבות כימיים משטח הזיהוי.</div>
-    `;
-  }
-  document.getElementById('btn-forensic').onclick = (e) => {
-    e.stopPropagation();
-    toggleForensic(evId);
-  };
-  document.getElementById('btn-confront').onclick = (e) => {
-    e.stopPropagation();
-    closeBottomSheet();
-    openInterrogation(null, evId);
-  };
-  renderEvidence();
-  document.getElementById('bottom-sheet').classList.remove('hidden');
-}
-
-function closeBottomSheet() {
-  document.getElementById('bottom-sheet').classList.add('hidden');
-}
-
-function toggleForensic(evId) {
-  if (state.scanned.has(evId)) {
-    state.scanned.delete(evId);
-    state.score = Math.max(0, state.score - 10);
-  } else {
-    state.scanned.add(evId);
-    state.score += 10;
-  }
-  renderHUD();
-  renderEvidence();
-  const sheet = document.getElementById('bottom-sheet');
-  if (!sheet.classList.contains('hidden')) {
-    const cluesEl = document.getElementById('sheet-clues');
-    const isScanned = state.scanned.has(evId);
-    cluesEl.classList.toggle('hidden', !isScanned);
-    if (isScanned) {
-      const ev = getEvidence(evId);
-      cluesEl.innerHTML = `
-        <h4>ממצאי מעבדה</h4>
-        <div class="clue-item rtl-text">${ev.hint}</div>
-        <div class="clue-item rtl-text">חותמת זמן מטאדטאז ועקבות כימיים משטח הזיהוי.</div>
-      `;
-    }
-  }
-  showToast(isScanned ? 'הסריקה בוצעה' : 'הסריקה בוטלה');
-}
-
-function openInterrogation(suspectId, evidenceId) {
-  const s = getSuspect(suspectId || state.selectedSuspect);
-  if (!s) return;
-  state.selectedSuspect = s.id;
-  if (evidenceId) state.selectedEvidence = evidenceId;
-  document.getElementById('drawer-alibi-text').textContent = s.alibi;
-  document.getElementById('pulse-fill').style.width = `${s.pressure}%`;
-  document.getElementById('pulse-value').textContent = `${s.pressure} BPM`;
-  renderClueChips();
-  document.getElementById('drawer-result').classList.add('hidden');
-  document.getElementById('interrogation-drawer').classList.remove('hidden');
-  renderSuspectSelector();
-  renderSuspectDossier();
-}
-
-function closeInterrogation() {
-  document.getElementById('interrogation-drawer').classList.add('hidden');
-}
-
-function renderClueChips() {
-  const c = getCase();
-  const el = document.getElementById('drawer-clues-list');
-  if (!el) return;
-  el.innerHTML = c.evidence.map(ev => {
-    const active = state.selectedEvidence === ev.id;
-    const scanned = state.scanned.has(ev.id);
-    return `<button class="clue-chip ${active ? 'active' : ''} ${!scanned ? 'opacity-50' : ''}" data-id="${ev.id}" ${!scanned ? 'disabled' : ''}>${ev.title}</button>`;
-  }).join('');
-  el.querySelectorAll('.clue-chip').forEach(btn => {
-    if (btn.disabled) return;
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.selectedEvidence = btn.dataset.id;
-      renderClueChips();
-    });
-  });
-}
-
-function presentEvidence() {
-  const c = getCase();
-  const s = getSuspect(state.selectedSuspect);
-  const ev = getEvidence(state.selectedEvidence);
-  if (!s || !ev) {
-    showToast('בחר חשוד וראיה');
-    return;
-  }
-  const contradicts = (s.id === 'technician' && ev.id === 'keycard-log') ||
-                      (s.id === 'collector' && ev.id === 'receipt') ||
-                      (s.id === 'captain' && ev.id === 'captain-log') ||
-                      (s.id === 'first-mate' && ev.id === 'captain-log');
-  if (contradicts) {
-    s.shattered = true;
-    s.pressure = 100;
-    state.score += 50;
-    state.contradictions.add(ev.id);
-    showResult(`האליבי נשבר! ${s.name} נשבר תחת הלחץ.`, true);
-  } else {
-    s.pressure = Math.min(100, s.pressure + 25);
-    showResult('הראיה לא סותרת את האליבי.', false);
-  }
-  document.getElementById('pulse-fill').style.width = `${s.pressure}%`;
-  document.getElementById('pulse-value').textContent = `${s.pressure} BPM`;
-  renderHUD();
-  renderSuspectSelector();
-  renderSuspectDossier();
-}
-
-function showResult(text, success) {
-  const el = document.getElementById('drawer-result');
-  el.classList.remove('hidden');
-  el.innerHTML = `
-    <div style="padding:1rem;border-radius:0.6rem;background:${success ? 'rgba(239,68,68,0.15)' : 'rgba(56,189,248,0.1)'};border:1px solid ${success ? 'var(--crimson)' : 'var(--cyan)'};color:${success ? 'var(--crimson)' : 'var(--cyan)'};font-weight:700;">
-      ${text}
-    </div>
-  `;
+  if (btn) btn.addEventListener('click', presentEvidence);
 }
 
 function bindUI() {
   document.getElementById('sheet-close')?.addEventListener('click', closeBottomSheet);
-  document.getElementById('drawer-close')?.addEventListener('click', closeInterrogation);
   document.getElementById('bottom-sheet')?.addEventListener('click', (e) => {
     if (e.target.id === 'bottom-sheet') closeBottomSheet();
   });
+  document.getElementById('drawer-close')?.addEventListener('click', closeInterrogation);
   document.getElementById('interrogation-drawer')?.addEventListener('click', (e) => {
     if (e.target.id === 'interrogation-drawer') closeInterrogation();
   });
@@ -445,15 +426,8 @@ function bindUI() {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(`page-${btn.dataset.tab}`).classList.add('active');
       if (btn.dataset.tab === 'solve') renderSolveSelects();
+      if (btn.dataset.tab === 'evidence') renderBoard();
       window.lucide?.createIcons();
-    });
-  });
-
-  document.querySelectorAll('.filter-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderEvidence();
     });
   });
 
@@ -463,9 +437,7 @@ function bindUI() {
     state.selectedEvidence = null;
     state.selectedSuspect = null;
     renderHUD();
-    renderHero();
-    renderEvidence();
-    renderTimeline();
+    renderBoard();
     renderSuspectSelector();
   });
 
@@ -530,11 +502,11 @@ function resetGame() {
   state.scanned = new Set();
   state.pinned = new Set();
   state.contradictions = new Set();
+  state.connections = [];
   state.score = 0;
   document.getElementById('verdict-screen')?.classList.add('hidden');
   renderHUD();
-  renderEvidence();
-  renderTimeline();
+  renderBoard();
   renderSuspectSelector();
   closeInterrogation();
 }

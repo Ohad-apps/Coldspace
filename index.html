@@ -11,45 +11,30 @@
 <body>
     <header class="top-hud">
         <div class="hud-left">
-            <button class="hud-btn" id="case-selector-btn"><i data-lucide="folder"></i> תיק #409</button>
+            <button class="hud-btn" id="case-selector-btn"><i data-lucide="folder"></i></button>
         </div>
         <div class="hud-center">
-            <h1 class="case-title" id="case-title" style="white-space: nowrap;">היעלמות היהלום הכחול</h1>
-            <div class="evidence-progress" style="margin-top: 0.25rem;">
+            <h1 class="case-title" id="case-title">היעלמות היהלום הכחול</h1>
+            <div class="evidence-progress">
                 <div class="progress-label">ראיות שנאספו</div>
                 <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
                 <div class="progress-value" id="progress-value">0%</div>
             </div>
         </div>
         <div class="hud-right">
-            <button class="hud-btn" id="menu-btn"><i data-lucide="menu"></i></button>
+            <button class="hud-btn" id="board-center-btn"><i data-lucide="rotate-ccw"></i></button>
         </div>
     </header>
 
-    <div class="hero-banner-wrap">
-        <img src="https://image.pollinations.ai/prompt/rain-slicked%20Tel%20Aviv%20museum%20gallery%20at%20night%20glowing%20empty%20vault%20noir%20cinematic?width=600&height=360&nologo=true&seed=409" alt="זירת פשע" class="hero-banner">
-        <div class="hero-overlay">
-            <span class="hero-tag">סודי ביותר</span>
-            <h2 class="hero-title" id="hero-title">תיק #409 — הלילה שבו נעלם היהלום הכחול</h2>
-        </div>
-    </div>
-
     <nav class="bottom-tab-bar">
-        <button class="tab-btn active" data-tab="evidence" id="tab-evidence"><i data-lucide="file-text"></i><span>ראיות</span></button>
-        <button class="tab-btn" data-tab="suspects" id="tab-suspects"><i data-lucide="users"></i><span>חשודים</span></button>
-        <button class="tab-btn" data-tab="timeline" id="tab-timeline"><i data-lucide="clock"></i><span>ציר זמן</span></button>
+        <button class="tab-btn active" data-tab="board" id="tab-evidence"><i data-lucide="push-pin"></i><span>לוח חקירה</span></button>
+        <button class="tab-btn" data-tab="suspects" id="tab-suspects"><i data-lucide="users"></i><span>חקירות</span></button>
         <button class="tab-btn" data-tab="solve" id="tab-solve"><i data-lucide="gavel"></i><span>הכרעה</span></button>
     </nav>
 
     <div class="page-container">
-        <section id="page-evidence" class="page active">
-            <div class="filter-bar">
-                <button class="filter-pill active" data-filter="all">הכל</button>
-                <button class="filter-pill" data-filter="new">חדש</button>
-                <button class="filter-pill" data-filter="scanned">נסרק</button>
-                <button class="filter-pill" data-filter="contradiction">סותר אליבי</button>
-            </div>
-            <div id="evidence-grid" class="evidence-grid"></div>
+        <section id="page-board" class="page active">
+            <div id="evidence-grid"></div>
         </section>
 
         <section id="page-suspects" class="page hidden">
@@ -57,10 +42,6 @@
             <div id="suspect-dossier" class="suspect-dossier">
                 <div class="dossier-empty">בחר חשוד לתיק התיק</div>
             </div>
-        </section>
-
-        <section id="page-timeline" class="page hidden">
-            <div id="timeline-container" class="timeline-container"></div>
         </section>
 
         <section id="page-solve" class="page hidden">
@@ -90,6 +71,20 @@
         </section>
     </div>
 
+    <div id="case-drawer" class="case-drawer hidden">
+        <div class="drawer-header">
+            <h3><i data-lucide="file-text"></i> פרטי תיק</h3>
+            <button class="drawer-close" id="drawer-case-close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="case-hero-wrap">
+            <img id="case-hero-img" src="" alt="זירת פשע" class="case-hero-img">
+        </div>
+        <div class="case-details">
+            <h3 id="case-detail-title" class="rtl-text"></h3>
+            <p id="case-detail-desc" class="rtl-text"></p>
+        </div>
+    </div>
+
     <div id="bottom-sheet" class="bottom-sheet hidden">
         <div class="sheet-handle"></div>
         <div class="sheet-content">
@@ -102,7 +97,7 @@
             <p id="sheet-text" class="sheet-text"></p>
             <div class="sheet-actions">
                 <button class="interaction-btn" id="btn-forensic">סריקה פורנזית</button>
-                <button class="interaction-btn outline" id="btn-confront">הטח ראיה בחשוד</button>
+                <button class="interaction-btn outline" id="btn-confront">חבר לחשוד על הלוח</button>
             </div>
             <div id="sheet-clues" class="sheet-clues hidden"></div>
         </div>

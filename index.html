@@ -10,26 +10,18 @@
 </head>
 <body>
     <header class="top-hud">
-        <div class="hud-left">
-            <button class="hud-btn" id="case-selector-btn"><i data-lucide="folder"></i></button>
-        </div>
-        <div class="hud-center">
-            <h1 class="case-title" id="case-title">היעלמות היהלום הכחול</h1>
-            <div class="evidence-progress">
-                <div class="progress-label">ראיות שנאספו</div>
-                <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
-                <div class="progress-value" id="progress-value">0%</div>
-            </div>
-        </div>
-        <div class="hud-right">
-            <button class="hud-btn" id="board-center-btn"><i data-lucide="rotate-ccw"></i></button>
+        <button class="hud-btn" id="case-drawer-btn"><i data-lucide="folder"></i></button>
+        <h1 class="case-title" id="case-title">היעלמות היהלום הכחול</h1>
+        <div class="evidence-progress">
+            <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+            <div class="progress-value" id="progress-value">0%</div>
         </div>
     </header>
 
     <nav class="bottom-tab-bar">
-        <button class="tab-btn active" data-tab="board" id="tab-evidence"><i data-lucide="push-pin"></i><span>לוח חקירה</span></button>
-        <button class="tab-btn" data-tab="suspects" id="tab-suspects"><i data-lucide="users"></i><span>חקירות</span></button>
-        <button class="tab-btn" data-tab="solve" id="tab-solve"><i data-lucide="gavel"></i><span>הכרעה</span></button>
+        <button class="tab-btn active" data-tab="board"><i data-lucide="push-pin"></i><span>לוח חקירה</span></button>
+        <button class="tab-btn" data-tab="suspects"><i data-lucide="users"></i><span>חקירות</span></button>
+        <button class="tab-btn" data-tab="solve"><i data-lucide="gavel"></i><span>הכרעה</span></button>
     </nav>
 
     <div class="page-container">
@@ -47,23 +39,15 @@
         <section id="page-solve" class="page hidden">
             <div class="indictment-form">
                 <h2><i data-lucide="user-check"></i> בחר חשוד</h2>
-                <select id="culprit-select" class="form-select">
-                    <option value="">בחר חשוד</option>
-                </select>
+                <select id="culprit-select" class="form-select"><option value="">בחר חשוד</option></select>
                 <h2><i data-lucide="file-text"></i> בחר ראיה מכרעת</h2>
-                <select id="evidence-select" class="form-select">
-                    <option value="">בחר ראיה</option>
-                </select>
+                <select id="evidence-select" class="form-select"><option value="">בחר ראיה</option></select>
                 <h2><i data-lucide="target"></i> בחר מניע</h2>
-                <select id="motive-select" class="form-select">
-                    <option value="">בחר מניע</option>
-                </select>
+                <select id="motive-select" class="form-select"><option value="">בחר מניע</option></select>
                 <button class="interaction-btn" id="submit-indictment">הגש אישום</button>
             </div>
             <div id="verdict-screen" class="verdict-screen hidden">
-                <div class="verdict-stamp-wrap">
-                    <div class="verdict-stamp" id="verdict-stamp">אשם</div>
-                </div>
+                <div class="verdict-stamp-wrap"><div class="verdict-stamp" id="verdict-stamp">אשם</div></div>
                 <h2 id="verdict-title"></h2>
                 <div class="verdict-details rtl-text" id="verdict-details"></div>
                 <button class="interaction-btn" id="reset-game">שחק שוב</button>
@@ -99,7 +83,6 @@
                 <button class="interaction-btn" id="btn-forensic">סריקה פורנזית</button>
                 <button class="interaction-btn outline" id="btn-confront">חבר לחשוד על הלוח</button>
             </div>
-            <div id="sheet-clues" class="sheet-clues hidden"></div>
         </div>
     </div>
 

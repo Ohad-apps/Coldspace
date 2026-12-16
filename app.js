@@ -92,10 +92,8 @@ function getSuspect(id) {
 
 function renderHUD() {
   const c = getCase();
-  const el = document.getElementById('case-selector-btn');
-  if (el) el.textContent = `תיק #${c.title.match(/\d+/)?.[0] || state.activeCase}`;
-  const titleEl = document.getElementById('case-title');
-  if (titleEl) titleEl.textContent = c.title;
+  const el = document.getElementById('case-title');
+  if (el) el.textContent = c.title;
   const fill = document.getElementById('progress-fill');
   const val = document.getElementById('progress-value');
   const total = c.evidence.length;
@@ -120,6 +118,7 @@ function renderBoard() {
   const el = document.getElementById('evidence-grid');
   if (!el) return;
   el.innerHTML = '';
+
   const viewport = document.createElement('div');
   viewport.className = 'board-viewport';
   viewport.style.transform = `translate(${state.board.x}px, ${state.board.y}px) scale(${state.board.scale})`;
@@ -193,12 +192,14 @@ function renderBoard() {
   el.appendChild(viewport);
 
   const centerBtn = document.createElement('button');
-  centerBtn.className = 'interaction-btn board-center-btn';
-  centerBtn.textContent = 'מרכז לוח';
+  centerBtn.className = 'board-center-btn';
+  centerBtn.innerHTML = '<i data-lucide="rotate-ccw"></i>';
+  centerBtn.title = 'מרכז לוח';
   centerBtn.addEventListener('click', centerBoard);
   el.appendChild(centerBtn);
 
   initBoardPan(viewport);
+  window.lucide?.createIcons();
 }
 
 function initBoardPan(viewport) {
@@ -426,19 +427,21 @@ function bindUI() {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(`page-${btn.dataset.tab}`).classList.add('active');
       if (btn.dataset.tab === 'solve') renderSolveSelects();
-      if (btn.dataset.tab === 'evidence') renderBoard();
+      if (btn.dataset.tab === 'board') renderBoard();
       window.lucide?.createIcons();
     });
   });
 
-  document.getElementById('case-selector-btn')?.addEventListener('click', () => {
-    const next = state.activeCase === '409' ? '512' : '409';
-    state.activeCase = next;
-    state.selectedEvidence = null;
-    state.selectedSuspect = null;
-    renderHUD();
-    renderBoard();
-    renderSuspectSelector();
+  document.getElementById('case-drawer-btn')?.addEventListener('click', () => {
+    const c = getCase();
+    document.getElementById('case-hero-img').src = c.evidence[0]?.art || '';
+    document.getElementById('case-detail-title').textContent = c.title;
+    document.getElementById('case-detail-desc').textContent = c.motive;
+    document.getElementById('case-drawer').classList.remove('hidden');
+  });
+
+  document.getElementById('drawer-case-close')?.addEventListener('click', () => {
+    document.getElementById('case-drawer').classList.add('hidden');
   });
 
   document.getElementById('submit-indictment')?.addEventListener('click', submitIndictment);

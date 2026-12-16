@@ -171,9 +171,10 @@ function sanitizeJsStringNewlines(code) {
   return out;
 }
 
-async function downloadTopicPhoto(rawQuery, fileName) {
+async function downloadTopicPhoto(rawQuery, relativeTargetPath) {
   const cleanQuery = decodeURIComponent(rawQuery.replace(/\+/g, ' ')).trim();
   const headers = { 'User-Agent': 'AppBuilderAgent/1.0 (https://github.com)' };
+  const fullTargetPath = path.resolve(ROOT_DIR, relativeTargetPath);
 
   try {
     const apiUrl = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
@@ -190,8 +191,8 @@ async function downloadTopicPhoto(rawQuery, fileName) {
         if (imgRes.ok) {
           const buf = Buffer.from(await imgRes.arrayBuffer());
           if (buf.length > 4000) {
-            fs.writeFileSync(path.resolve(ROOT_DIR, fileName), buf);
-            console.log('📸 Downloaded real photo for "' + cleanQuery + '" -> ./' + fileName);
+            fs.writeFileSync(fullTargetPath, buf);
+            console.log('📸 Downloaded real photo for "' + cleanQuery + '" -> ./' + relativeTargetPath);
             return true;
           }
         }
@@ -207,8 +208,8 @@ async function downloadTopicPhoto(rawQuery, fileName) {
     if (fbRes.ok) {
       const buf = Buffer.from(await fbRes.arrayBuffer());
       if (buf.length > 4000) {
-        fs.writeFileSync(path.resolve(ROOT_DIR, fileName), buf);
-        console.log('📸 Downloaded fallback photo for "' + cleanQuery + '" -> ./' + fileName);
+        fs.writeFileSync(fullTargetPath, buf);
+        console.log('📸 Downloaded fallback photo for "' + cleanQuery + '" -> ./' + relativeTargetPath);
         return true;
       }
     }
@@ -229,15 +230,29 @@ async function resolvePhotoPlaceholders(filesObj) {
 
   if (uniqueTokens.size === 0) return filesObj;
 
+  const assetsDir = path.join(ROOT_DIR, 'assets');
+  if (!fs.existsSync(assetsDir)) {
+    fs.mkdirSync(assetsDir, { recursive: true });
+  }
+
   const replacementMap = new Map();
   for (const token of uniqueTokens) {
     const rawQuery = token.slice('photo://'.length);
     const hash = crypto.createHash('md5').update(rawQuery.toLowerCase()).digest('hex').slice(0, 8);
     const localFile = 'asset-' + hash + '.jpg';
-    const existsOnDisk = fs.existsSync(path.resolve(ROOT_DIR, localFile));
-    const ok = existsOnDisk || await downloadTopicPhoto(rawQuery, localFile);
+    const relAssetPath = 'assets/' + localFile;
+    const fullAssetPath = path.join(assetsDir, localFile);
+    const legacyRootPath = path.join(ROOT_DIR, localFile);
+
+    if (!fs.existsSync(fullAssetPath) && fs.existsSync(legacyRootPath)) {
+      fs.renameSync(legacyRootPath, fullAssetPath);
+      console.log('📁 Moved legacy root photo to ./' + relAssetPath);
+    }
+
+    const existsOnDisk = fs.existsSync(fullAssetPath);
+    const ok = existsOnDisk || await downloadTopicPhoto(rawQuery, relAssetPath);
     if (ok) {
-      replacementMap.set(token, './' + localFile);
+      replacementMap.set(token, './' + relAssetPath);
     }
   }
 
@@ -250,6 +265,42 @@ async function resolvePhotoPlaceholders(filesObj) {
   }
 
   return filesObj;
+}
+
+function organizeAndCleanupUnusedAssets() {
+  const assetsDir = path.join(ROOT_DIR, 'assets');
+  const textFiles = Object.values(getRepoFiles());
+  const allCodeText = textFiles.join('\n');
+
+  for (const entry of fs.readdirSync(ROOT_DIR, { withFileTypes: true })) {
+    if (!entry.isFile() || !/^asset-[a-f0-9]+\.(jpg|jpeg|png|webp)$/i.test(entry.name)) continue;
+    const legacyPath = path.join(ROOT_DIR, entry.name);
+    if (allCodeText.includes(entry.name)) {
+      if (!fs.existsSync(assetsDir)) fs.mkdirSync(assetsDir, { recursive: true });
+      const targetPath = path.join(assetsDir, entry.name);
+      fs.renameSync(legacyPath, targetPath);
+      for (const file of Object.keys(getRepoFiles())) {
+        const content = fs.readFileSync(file, 'utf8');
+        const updated = content.split('./' + entry.name).join('./assets/' + entry.name);
+        if (updated !== content) fs.writeFileSync(file, updated, 'utf8');
+      }
+      console.log('📁 Organized root image into ./assets/' + entry.name);
+    } else {
+      fs.unlinkSync(legacyPath);
+      console.log('🧹 Removed unused legacy root image: ' + entry.name);
+    }
+  }
+
+  if (fs.existsSync(assetsDir)) {
+    const latestCodeText = Object.values(getRepoFiles()).join('\n');
+    for (const entry of fs.readdirSync(assetsDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !/^asset-[a-f0-9]+\.(jpg|jpeg|png|webp)$/i.test(entry.name)) continue;
+      if (!latestCodeText.includes(entry.name)) {
+        fs.unlinkSync(path.join(assetsDir, entry.name));
+        console.log('🧹 Removed unused image from assets/: ' + entry.name);
+      }
+    }
+  }
 }
 
 if (!apiKey) {
@@ -272,7 +323,7 @@ if (isScratchBuild && fs.existsSync('data.json') && !shouldModifyData) {
 console.log('⚡ Mode: ' + (isFollowUpFix ? 'DIRECT-FIX' : isFastMode ? 'FAST-SWARM' : 'TURBO-SWARM') + ' | 🏗️ Build: ' + (isScratchBuild ? 'SCRATCH' : 'INCREMENTAL') + ' | 📊 Data: ' + (shouldModifyData ? 'EDIT' : 'NO_DATA_JSON'));
 
 function getRepoFiles(dir = '.', fileList = {}) {
-  const ignore = new Set(['.git', 'node_modules', '.github', 'package-lock.json', 'agent.mjs', 'preview.png', 'build-log.md']);
+  const ignore = new Set(['.git', 'node_modules', '.github', 'assets', 'package-lock.json', 'agent.mjs', 'preview.png', 'build-log.md']);
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (ignore.has(entry.name)) continue;
     const fullPath = path.join(dir, entry.name);
@@ -329,7 +380,7 @@ const basePrompt = [
   '',
   'CRITICAL OUTPUT & SPEED RULES:',
   '1. OUTPUT COMPLETE MODIFIED FILES ONLY: If a file (e.g., index.html or style.css) does NOT need changes, DO NOT output it. For every file you DO output, write the COMPLETE, FULL file content — NEVER use placeholders like "/* rest of CSS */" or "// existing code".',
-  '2. ROOT DIRECTORY ONLY (NO subfolders): Core files are "index.html", "style.css", and "app.js". Use relative paths ONLY (href="style.css", src="app.js" — NEVER leading "/").',
+  '2. ROOT CODE FILES ONLY: Core code files are "index.html", "style.css", and "app.js" in the root directory. Use relative paths ONLY (href="style.css", src="app.js", src="./assets/..." — NEVER leading "/").',
   '3. CONCISE, CLEAN CODE: Write tight, modular, zero-bloat code (no long comments) so generation completes rapidly without truncation.',
   '4. OUTPUT FORMAT: Wrap every file in XML tags like this (no markdown fences needed inside):',
   '<file path="app.js">',
@@ -338,9 +389,9 @@ const basePrompt = [
   dataInstruction,
   '5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), Google Fonts ("Rubik" & "Heebo"), optional Lucide icons CDN (<script src="https://unpkg.com/lucide@latest"></script>), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).',
   '6. "style.css" & REAL PHOTOGRAPHY VISUAL CRAFT: High-craft dark mobile-first portrait UI (100dvh, rich depth with layered gradients, subtle glassmorphism cards, crisp 1px borders, strong typographic hierarchy, active press states, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).',
-  '   - PRESERVE EXISTING IMAGES ON UPDATES: When modifying an existing app, NEVER overwrite or change existing working local ./asset-*.jpg files, Pollinations.ai URLs, or DiceBear URLs unless explicitly asked to replace them.',
+  '   - PRESERVE EXISTING IMAGES ON UPDATES: When modifying an existing app, NEVER overwrite or change existing working local ./assets/asset-*.jpg files, Pollinations.ai URLs, or DiceBear URLs unless explicitly asked to replace them.',
   '   - ALWAYS USE REAL PHOTOGRAPHS (NEVER draw primitive inline <svg> boxes/scenes for cards or photos!):',
-  '     * Topic-Matched Real Photos (photo://concise+english+keywords): Use src="photo://security+camera+cctv", src="photo://smartphone+screen+night", src="photo://parking+garage+car", etc. The build pipeline automatically searches, downloads, and replaces photo://... with real local .jpg photographs!',
+  '     * Topic-Matched Real Photos (photo://concise+english+keywords): Use src="photo://security+camera+cctv", src="photo://smartphone+screen+night", src="photo://parking+garage+car", etc. The build pipeline automatically searches, downloads, and saves them into ./assets/ as real local .jpg photographs!',
   '     * Main Hero Banner (https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}): Use AT MOST ONE per app (main hero banner only, due to 45s rate limit).',
   '     * Character/Suspect/User Avatars (https://api.dicebear.com/9.x/notionists/svg?seed={id}): Instant, unlimited SVGs for portraits.',
   '     * Always give <img> tags object-fit: cover, explicit dimensions/aspect-ratio, and a dark surface background fallback.',
@@ -1036,6 +1087,8 @@ for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     writtenFiles.push('`' + fileName + '`');
     console.log('Wrote ' + fileName + ' (' + content.length + ' bytes)');
   }
+
+  organizeAndCleanupUnusedAssets();
 
   try {
     if (truncatedFile) throw new Error('File "' + truncatedFile + '" was truncated due to output token limit.');

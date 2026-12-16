@@ -203,7 +203,22 @@ function getRepoFiles(dir = '.', fileList = {}) {
   return fileList;
 }
 
+function getRepoImageAssets(dir = '.', assets = []) {
+  const ignore = new Set(['.git', 'node_modules', '.github', 'preview.png']);
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ignore.has(entry.name)) continue;
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      getRepoImageAssets(fullPath, assets);
+    } else if (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(entry.name)) {
+      assets.push(fullPath.replace(/\\/g, '/'));
+    }
+  }
+  return assets;
+}
+
 const repoFiles = isScratchBuild ? {} : getRepoFiles();
+const existingImageAssets = isScratchBuild ? [] : getRepoImageAssets();
 const contextStr = Object.entries(repoFiles)
   .map(([file, content]) => {
     if (file === 'data.json' && !shouldModifyData) return null;
@@ -211,6 +226,10 @@ const contextStr = Object.entries(repoFiles)
   })
   .filter(Boolean)
   .join('\n\n');
+
+const localAssetsNote = existingImageAssets.length > 0
+  ? `\nExisting local image files in repository (DO NOT overwrite or drop references to these unless asked): ${existingImageAssets.join(', ')}`
+  : '';
 
 const dataInstruction = shouldModifyData
   ? `4. "data.json": Valid JSON file matching the issue requirements (output "data.json" FIRST, compact).`
@@ -223,7 +242,7 @@ Description:
 ${body}
 
 Current repository files:
-${contextStr || '(Clean slate — build completely from scratch)'}
+${contextStr || '(Clean slate — build completely from scratch)'}${localAssetsNote}
 
 CRITICAL OUTPUT & SPEED RULES:
 1. OUTPUT COMPLETE MODIFIED FILES ONLY: If a file (e.g., index.html or style.css) does NOT need changes, DO NOT output it. For every file you DO output, write the COMPLETE, FULL file content — NEVER use placeholders like "/* rest of CSS */" or "// existing code".
@@ -236,6 +255,7 @@ CRITICAL OUTPUT & SPEED RULES:
 ${dataInstruction}
 5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), Google Fonts ("Rubik" & "Heebo"), optional Lucide icons CDN (<script src="https://unpkg.com/lucide@latest"></script>), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
 6. "style.css" & VISUAL DESIGN CRAFT: High-craft dark mobile-first portrait UI (100dvh, rich depth with layered gradients, subtle glassmorphism cards, crisp 1px borders, strong typographic hierarchy, active press states, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
+   - PRESERVE EXISTING IMAGES ON UPDATES: When modifying an existing app, NEVER overwrite, regenerate, or change existing working \`Pollinations.ai\` URLs, \`seed\` numbers, \`DiceBear\` URLs, local image paths, or working inline \`<svg>\` illustrations unless the issue explicitly asks to replace or fix them. Changing a working \`seed\` forces slow regeneration and risks hitting rate limits.
    - OPTIONAL FREE VISUAL ASSETS (choose freely between photos, avatars, and custom SVGs as best fits each UI element):
      • Custom AI Scene/Hero (\`https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}\`): Use at most ONE per app (e.g., main hero banner), as Pollinations enforces a 45s rate limit on multiple concurrent requests.
      • Character/User Avatars (\`https://api.dicebear.com/9.x/notionists/svg?seed={id}\`): Instant, unlimited SVGs for portraits and profiles.

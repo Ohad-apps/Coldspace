@@ -210,6 +210,7 @@ main {
     height: 120px;
     object-fit: cover;
     background: #000;
+    filter: brightness(0.6) contrast(1.2) saturate(0.4) hue-rotate(180deg);
 }
 
 .evidence-body {

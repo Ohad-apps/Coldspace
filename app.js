@@ -75,6 +75,7 @@ function init() {
   renderEvidence();
   renderSuspects();
   bindUI();
+  window.lucide?.createIcons();
 }
 
 function getCase() {
@@ -125,15 +126,20 @@ function renderEvidence() {
   if (!el) return;
   el.innerHTML = c.evidence.map(ev => `
     <div class="evidence-item dark-mode case-card" data-id="${ev.id}" onclick="app.selectEvidence('${ev.id}')">
-      <img src="https://image.pollinations.ai/prompt/${encodeURIComponent(ev.art)}?width=600&height=360&nologo=true&seed=${ev.seed}" alt="${ev.title}" loading="lazy" style="width:100%;height:140px;object-fit:cover;border-radius:0.5rem;margin-bottom:0.5rem;background:#111;">
-      <div class="rtl-text" style="font-weight:700;">${ev.title}</div>
-      <div class="rtl-text" style="font-size:0.85rem;opacity:0.85;">${ev.text}</div>
-      <div class="rtl-text" style="margin-top:0.5rem;font-size:0.8rem;opacity:0.7;">${ev.hint}</div>
-      <button class="interaction-btn" style="margin-top:0.5rem;width:100%;" onclick="event.stopPropagation();app.toggleForensic('${ev.id}')">סריקה פורנזית</button>
-      <div id="forensic-${ev.id}" class="hidden-content rtl-text" style="margin-top:0.5rem;font-size:0.75rem;background:rgba(255,183,3,0.1);padding:0.5rem;border-radius:0.4rem;border:1px solid rgba(255,183,3,0.3);">
+      <img src="https://picsum.photos/seed/${ev.seed}/600/360" alt="${ev.title}" loading="lazy" class="evidence-img">
+      <div class="dossier-stamp">סודי ביותר</div>
+      <div class="evidence-body">
+        <div class="rtl-text evidence-title">${ev.title}</div>
+        <div class="rtl-text evidence-text">${ev.text}</div>
+        <div class="rtl-text evidence-text" style="font-size:0.75rem;opacity:0.7;">${ev.hint}</div>
+      </div>
+      <div class="evidence-actions">
+        <button class="interaction-btn" style="flex:1;" onclick="event.stopPropagation();app.toggleForensic('${ev.id}')">סריקה פורנזית</button>
+        <button class="interaction-btn" style="flex:1;opacity:0.9;" onclick="event.stopPropagation();app.togglePin('${ev.id}')">${ev.pinned ? 'הסר מראיות מפתח' : 'סמן כראיה מפתח'}</button>
+      </div>
+      <div id="forensic-${ev.id}" class="hidden-content rtl-text" style="margin:0.5rem;font-size:0.75rem;background:rgba(255,183,3,0.1);padding:0.5rem;border-radius:0.4rem;border:1px solid rgba(255,183,3,0.3);">
         ממצאי מעבדה: חותמת זמן מטאדטאז, עקבות כימיים משטח הזכוכית, ורישום גישה מאובטח.
       </div>
-      <button class="interaction-btn" style="margin-top:0.5rem;width:100%;opacity:0.9;" onclick="event.stopPropagation();app.togglePin('${ev.id}')">${ev.pinned ? 'הסר מראיות מפתח' : 'סמן כראיה מפתח'}</button>
     </div>
   `).join('');
 }
@@ -144,12 +150,12 @@ function renderSuspects() {
   if (!el) return;
   el.innerHTML = c.suspects.map(s => `
     <div class="suspect-card dark-mode case-card" data-id="${s.id}">
-      <img src="https://api.dicebear.com/9.x/notionists/svg?seed=${s.seed}" alt="${s.name}" style="width:60px;height:60px;border-radius:50%;border:2px solid #ffb703;margin-bottom:0.5rem;background:#111;">
-      <div class="rtl-text" style="font-weight:700;">${s.name}</div>
-      <div class="rtl-text alibi-status">${s.alibi}</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;">
-        <span style="font-size:0.8rem;">לחץ: ${s.pressure}</span>
-        ${s.shattered ? '<span style="color:#ff4d4d;font-weight:700;">האליבי נשבר!</span>' : ''}
+      <img src="https://api.dicebear.com/9.x/notionists/svg?seed=${s.seed}" alt="${s.name}" class="suspect-portrait">
+      <div class="suspect-info">
+        <div class="rtl-text suspect-name">${s.name}</div>
+        <div class="rtl-text suspect-alibi alibi-status ${s.shattered ? 'shattered' : ''}">${s.alibi}</div>
+        <div class="rtl-text suspect-pressure">לחץ: ${s.pressure}</div>
+        ${s.shattered ? '<div class="rtl-text" style="color:#ff4d4d;font-weight:700;">האליבי נשבר!</div>' : ''}
       </div>
       <button class="interaction-btn" style="margin-top:0.5rem;width:100%;" onclick="app.interrogate('${s.id}')">חקור</button>
     </div>

@@ -236,10 +236,10 @@ CRITICAL OUTPUT & SPEED RULES:
 ${dataInstruction}
 5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), Google Fonts ("Rubik" & "Heebo"), optional Lucide icons CDN (<script src="https://unpkg.com/lucide@latest"></script>), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
 6. "style.css" & VISUAL DESIGN CRAFT: High-craft dark mobile-first portrait UI (100dvh, rich depth with layered gradients, subtle glassmorphism cards, crisp 1px borders, strong typographic hierarchy, active press states, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
-   - OPTIONAL FREE VISUAL ASSETS (use whenever custom scenes, portraits, or photos elevate the UI — never guess broken Unsplash URLs):
-     • Custom AI scenes/items: \`https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}\`
-     • Character/Suspect/User avatars: \`https://api.dicebear.com/9.x/notionists/svg?seed={id}\`
-     • Real photography placeholders: \`https://picsum.photos/seed/{keyword}/600/360\`
+   - OPTIONAL FREE VISUAL ASSETS (strict rate-limit safe rules):
+     • AT MOST ONE \`https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}\` image per app (for the main hero banner ONLY — Pollinations enforces a strict 45s rate limit on multiple concurrent requests!).
+     • For multiple cards, evidence items, or gallery photos, ALWAYS use \`https://picsum.photos/seed/{keyword}/600/360\` (unlimited, instant, zero rate limits, styled with dark/moody CSS filters when appropriate) or custom inline SVGs.
+     • For character/suspect/user avatars, use \`https://api.dicebear.com/9.x/notionists/svg?seed={id}\` (unlimited instant SVG).
      • Always give \`<img>\` tags \`object-fit: cover\`, explicit dimensions/aspect-ratio, and a dark surface background fallback so loading is seamless.
 7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, ALWAYS use optional chaining (el?.addEventListener(...)) or null guards on every DOM query so a missing ID never throws TypeError, call \`window.lucide?.createIcons()\` after dynamic renders if Lucide icons are used, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
 8. STRING & SCOPE SAFETY: Always use backticks (\`...\`) for multi-word/localized/Hebrew strings in JS, NEVER use single quotes ('...') or unescaped double quotes around Hebrew text/acronyms, and NEVER declare the same top-level const/let identifier twice in app.js.`;
@@ -553,7 +553,8 @@ async function runVisualQaCheck(screenshotPath) {
 Check ONLY for severe visual defects:
 1. Empty/blank content area where cards/feed/game should appear, or a stuck loading spinner/button (like "מסנכרן..." or "Loading..." with no content).
 2. Severely squished/vertical single-word-per-line text columns, overlapping elements, or raw HTML/code tags visible on screen.
-3. Completely unstyled broken layout.
+3. Rate-limit placeholder error banners inside images (such as "Free limit reached" or broken image icons).
+4. Completely unstyled broken layout.
 
 If the UI looks populated, readable, and properly laid out, reply with EXACTLY: PASS
 If there is a severe visual defect, reply with: FAIL: <concise 1-sentence description of what is broken visually>`

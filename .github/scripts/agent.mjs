@@ -175,7 +175,19 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const issueText = `${title}\n${body}`; const isScratchBuild = /\b(from\s+scratch\vert{}scratch\s+build\vert{}complete\s+rebuild\vert{}wipe\s+old\vert{}clean\s+slate)\b\vert{}מאפס\vert{}מ-0\vert{}מחדש\s+לגמרי/i.test(issueText); const isFollowUpFix = !isScratchBuild && /=== FOLLOW-UP INSTRUCTION ===/i.test(body) && fs.existsSync('index.html') && fs.existsSync('app.js'); const explicitlyNoData = /\b(no\s+data\.json\vert{}without\s+(?:any\s+)?(?:external\s+)?json\vert{}ignore\s+data\.json\vert{}remove\s+data\.json\vert{}do\s+not\s+(?:create\vert{}use\vert{}fetch)\s+(?:any\s+)?(?:external\s+)?json)\b\vert{}בלי\s+data\.json/i.test(issueText); const shouldModifyData = !explicitlyNoData && /\b(data\.json\vert{}quiz\s+bank\vert{}flashcards?\s+deck\vert{}trivia\s+database)\b\vert{}מאגר\s+שאלות\vert{}מאגר\s+כרטיסיות/i.test(issueText); const expectsJoystick = /\b(joystick\vert{}thumbstick\vert{}virtual\s*stick)\b\vert{}ג'ויסטיק\vert{}גויסטיק/i.test(issueText);  if (isScratchBuild && fs.existsSync('data.json') && !shouldModifyData) { fs.writeFileSync('data.json', '{}', 'utf8'); console.log('🧹 Scratch build detected: Reset legacy data.json to {}'); }  console.log(`⚡ Mode: ${isFollowUpFix ? 'DIRECT-FIX' : isFastMode ? 'FAST-SWARM' : 'TURBO-SWARM'} | 🏗️ Build: ${isScratchBuild ? 'SCRATCH' : 'INCREMENTAL'} \vert{} 📊 Data: ${shouldModifyData ? 'EDIT' : 'NO_DATA_JSON'}`);
+const issueText = `${title}\n${body}`;
+const isScratchBuild = /\b(from\s+scratch|scratch\s+build|complete\s+rebuild|wipe\s+old|clean\s+slate)\b|מאפס|מ-0|מחדש\s+לגמרי/i.test(issueText);
+const isFollowUpFix = !isScratchBuild && /=== FOLLOW-UP INSTRUCTION ===/i.test(body) && fs.existsSync('index.html') && fs.existsSync('app.js');
+const explicitlyNoData = /\b(no\s+data\.json|without\s+(?:any\s+)?(?:external\s+)?json|ignore\s+data\.json|remove\s+data\.json|do\s+not\s+(?:create|use|fetch)\s+(?:any\s+)?(?:external\s+)?json)\b|בלי\s+data\.json/i.test(issueText);
+const shouldModifyData = !explicitlyNoData && /\b(data\.json|quiz\s+bank|flashcards?\s+deck|trivia\s+database)\b|מאגר\s+שאלות|מאגר\s+כרטיסיות/i.test(issueText);
+const expectsJoystick = /\b(joystick|thumbstick|virtual\s*stick)\b|ג'ויסטיק|גויסטיק/i.test(issueText);
+
+if (isScratchBuild && fs.existsSync('data.json') && !shouldModifyData) {
+  fs.writeFileSync('data.json', '{}', 'utf8');
+  console.log('🧹 Scratch build detected: Reset legacy data.json to {}');
+}
+
+console.log(`⚡ Mode: ${isFollowUpFix ? 'DIRECT-FIX' : isFastMode ? 'FAST-SWARM' : 'TURBO-SWARM'} | 🏗️ Build: ${isScratchBuild ? 'SCRATCH' : 'INCREMENTAL'} | 📊 Data: ${shouldModifyData ? 'EDIT' : 'NO_DATA_JSON'}`);
 
 function getRepoFiles(dir = '.', fileList = {}) {
   const ignore = new Set(['.git', 'node_modules', '.github', 'package-lock.json', 'agent.mjs', 'preview.png', 'build-log.md']);
@@ -204,7 +216,7 @@ const dataInstruction = shouldModifyData
   ? `4. "data.json": Valid JSON file matching the issue requirements (output "data.json" FIRST, compact).`
   : `4. "data.json": DO NOT create, output, or modify "data.json" — keep all data/state inside "app.js".`;
 
-const basePrompt = `You are a senior web/game developer building fast, high-polish, mobile-first apps.
+const basePrompt = `You are a principal product designer and senior web/game engineer building ultra-polished, modern, mobile-first apps.
 Solve this GitHub issue:
 Title: ${title}
 Description:
@@ -222,9 +234,14 @@ CRITICAL OUTPUT & SPEED RULES:
 // full file content here
 </file>
 ${dataInstruction}
-5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), clean Google Fonts ("Rubik"), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
-6. "style.css": Dark mobile-first portrait UI (100dvh, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
-7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, ALWAYS use optional chaining (el?.addEventListener(...)) or null guards on every DOM query so a missing ID never throws TypeError, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
+5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), Google Fonts ("Rubik" & "Heebo"), optional Lucide icons CDN (<script src="https://unpkg.com/lucide@latest"></script>), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
+6. "style.css" & VISUAL DESIGN CRAFT: High-craft dark mobile-first portrait UI (100dvh, rich depth with layered gradients, subtle glassmorphism cards, crisp 1px borders, strong typographic hierarchy, active press states, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
+   - OPTIONAL FREE VISUAL ASSETS (use whenever custom scenes, portraits, or photos elevate the UI — never guess broken Unsplash URLs):
+     • Custom AI scenes/items: \`https://image.pollinations.ai/prompt/{concise_english_prompt_url_encoded}?width=600&height=360&nologo=true&seed={number}\`
+     • Character/Suspect/User avatars: \`https://api.dicebear.com/9.x/notionists/svg?seed={id}\`
+     • Real photography placeholders: \`https://picsum.photos/seed/{keyword}/600/360\`
+     • Always give \`<img>\` tags \`object-fit: cover\`, explicit dimensions/aspect-ratio, and a dark surface background fallback so loading is seamless.
+7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, ALWAYS use optional chaining (el?.addEventListener(...)) or null guards on every DOM query so a missing ID never throws TypeError, call \`window.lucide?.createIcons()\` after dynamic renders if Lucide icons are used, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
 8. STRING & SCOPE SAFETY: Always use backticks (\`...\`) for multi-word/localized/Hebrew strings in JS, NEVER use single quotes ('...') or unescaped double quotes around Hebrew text/acronyms, and NEVER declare the same top-level const/let identifier twice in app.js.`;
 
 const FAST_NANO_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
@@ -232,7 +249,8 @@ const SUPER_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 const FLASH_MODELS = ["minimaxai/minimax-m3.1-flash", "z-ai/glm-5.3-flash"];
 
 const superCodeModels = [SUPER_MODEL, ...FLASH_MODELS, FAST_NANO_MODEL];
-const fastUiModels = [FAST_NANO_MODEL, ...FLASH_MODELS, SUPER_MODEL];
+const designUiModels = [SUPER_MODEL, ...FLASH_MODELS, FAST_NANO_MODEL];
+const architectModels = [FAST_NANO_MODEL, ...FLASH_MODELS, SUPER_MODEL];
 
 function extractFilesFromOutput(rawText) {
   const cleaned = rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
@@ -435,7 +453,7 @@ Rules:
   console.log('\n🧠 [Swarm Step 1/2] Nano Architect generating shared DOM & CSS contract...');
   let contract = null;
   try {
-    const { text } = await callRawModel(contractPrompt, fastUiModels, {
+    const { text } = await callRawModel(contractPrompt, architectModels, {
       maxTokens: 1200,
       enableThinking: false,
       tag: 'Nano-Architect'
@@ -467,10 +485,10 @@ Rules:
     : '(use clean semantic classes)';
 
   console.log(`\n🤝 Contract ready! IDs: [${sharedIdsStr}] | Classes: [${sharedClassesStr}] | skipUi=${Boolean(contract.skipUi)} | skipJs=${Boolean(contract.skipJs)}`);
-  console.log('⚡ [Swarm Step 2/2] Launching parallel agents (Fast-UI + Super-JS, thinking=false)...');
+  console.log('⚡ [Swarm Step 2/2] Launching parallel Super-120B agents (Super-UI + Super-JS, thinking=false)...');
 
   const activeAgents = [
-    !contract.skipUi ? 'סוכן ממשק ועיצוב (HTML/CSS)' : null,
+    !contract.skipUi ? 'סוכן עיצוב וממשק (`Super-120B` ל-HTML/CSS)' : null,
     !contract.skipJs ? 'סוכן לוגיקה בכיר (`Super-120B` ל-JavaScript)' : null
   ].filter(Boolean).join(' + ');
   workLog.push(`**תכנון וחלוקת עבודה:** הארכיטקט הגדיר את מבנה ה-DOM והעיצוב וחילק את העבודה במקביל ל-${activeAgents}.`);
@@ -494,7 +512,7 @@ STRICT OWNERSHIP RULE: Output ONLY "app.js"${shouldModifyData ? ' and "data.json
   const [uiFiles, jsFiles] = await Promise.all([
     contract.skipUi
       ? Promise.resolve({})
-      : generateFiles(uiPrompt, fastUiModels, { enableThinking: false, tag: 'Fast-UI' }),
+      : generateFiles(uiPrompt, designUiModels, { enableThinking: false, tag: 'Super-UI' }),
     contract.skipJs
       ? Promise.resolve({})
       : generateFiles(jsPrompt, superCodeModels, { enableThinking: false, tag: 'Super-JS' })
@@ -852,7 +870,7 @@ async function verifyAllScreensAndButtons() {
     workLog.push(`**בדיקות דפדפן (Playwright):** נסרקו ${maxBranches} מסלולי לחיצה על מסך אייפון (390×844) ללא שגיאות קונסול או חריגות רוחב.`);
 
     await page.goto(LOCAL_BASE, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(800);
     await page.screenshot({ path: 'preview.png', fullPage: false });
     console.log('📸 Captured mobile preview screenshot (preview.png)');
     await runVisualQaCheck('preview.png');

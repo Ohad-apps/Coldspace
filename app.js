@@ -112,6 +112,63 @@ function renderHero() {
   if (el) el.textContent = c.title;
 }
 
+function evidenceArtSvg(ev) {
+  const svgs = {
+    'security-still': `
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#0b1020"/>
+        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
+        <rect x="60" y="60" width="480" height="240" fill="#000"/>
+        <rect x="80" y="80" width="440" height="200" fill="#050505" opacity="0.6"/>
+        <text x="300" y="180" font-family="monospace" font-size="14" fill="#38bdf8" text-anchor="middle">CCTV 21:55</text>
+        <rect x="250" y="140" width="100" height="80" fill="none" stroke="#ef4444" stroke-width="3"/>
+        <circle cx="300" cy="180" r="6" fill="#ef4444"/>
+      </svg>`,
+    'chat-log': `
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#0b1020"/>
+        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
+        <rect x="60" y="60" width="480" height="240" fill="#000"/>
+        <rect x="80" y="80" width="440" height="60" rx="6" fill="#1f2937"/>
+        <rect x="80" y="160" width="300" height="60" rx="6" fill="#1f2937" opacity="0.3"/>
+        <line x1="80" y1="190" x2="380" y2="190" stroke="#ef4444" stroke-width="4"/>
+        <text x="300" y="300" font-family="monospace" font-size="14" fill="#38bdf8" text-anchor="middle">DELETED LOGS</text>
+      </svg>`,
+    'receipt': `
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#0b1020"/>
+        <rect x="240" y="60" width="120" height="240" rx="4" fill="#111827" stroke="#1f2937" stroke-width="2"/>
+        <rect x="260" y="80" width="80" height="20" fill="#38bdf8" opacity="0.2"/>
+        <rect x="260" y="110" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
+        <rect x="260" y="140" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
+        <rect x="260" y="170" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
+        <rect x="260" y="200" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
+        <rect x="260" y="230" width="80" height="10" fill="#38bdf8" opacity="0.2"/>
+        <text x="300" y="300" font-family="monospace" font-size="12" fill="#ef4444" text-anchor="middle">22:10 EXIT</text>
+      </svg>`,
+    'keycard-log': `
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#0b1020"/>
+        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
+        <rect x="60" y="60" width="480" height="240" fill="#000"/>
+        <rect x="80" y="80" width="440" height="40" rx="4" fill="#1f2937"/>
+        <rect x="80" y="140" width="440" height="100" rx="4" fill="#1f2937" opacity="0.3"/>
+        <text x="300" y="120" font-family="monospace" font-size="14" fill="#38bdf8" text-anchor="middle">ACCESS LOG FLOOR 3</text>
+        <text x="300" y="200" font-family="monospace" font-size="14" fill="#ef4444" text-anchor="middle">22:00 SWIPE</text>
+      </svg>`,
+    'lab-report': `
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#0b1020"/>
+        <rect x="40" y="40" width="520" height="280" rx="8" fill="#111827" stroke="#1f2937" stroke-width="2"/>
+        <rect x="60" y="60" width="480" height="240" fill="#000"/>
+        <rect x="100" y="100" width="400" height="160" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="300" cy="180" r="40" fill="none" stroke="#ef4444" stroke-width="4"/>
+        <text x="300" y="185" font-family="monospace" font-size="14" fill="#ef4444" text-anchor="middle">DIAMOND DUST</text>
+      </svg>`
+  };
+  return svgs[ev.id] || svgs['security-still'];
+}
+
 function renderEvidence() {
   const c = getCase();
   const el = document.getElementById('evidence-grid');
@@ -124,7 +181,7 @@ function renderEvidence() {
     const statusText = isScanned ? (state.contradictions.has(ev.id) ? 'סותר אליבי' : 'נסרק') : 'חדש';
     return `
       <div class="evidence-item ${isSelected ? 'selected' : ''}" data-id="${ev.id}">
-        <img src="https://image.pollinations.ai/prompt/${encodeURIComponent(ev.art)}?width=600&height=360&nologo=true&seed=${ev.seed}" alt="${ev.title}" class="evidence-art" loading="lazy">
+        <div class="evidence-art">${evidenceArtSvg(ev)}</div>
         <div class="evidence-stamp">סודי ביותר</div>
         <div class="evidence-body">
           <div class="evidence-title rtl-text">${ev.title}</div>
@@ -237,7 +294,7 @@ function openBottomSheet(evId) {
   const ev = getEvidence(evId);
   if (!ev) return;
   state.selectedEvidence = evId;
-  document.getElementById('sheet-art').src = `https://image.pollinations.ai/prompt/${encodeURIComponent(ev.art)}?width=600&height=360&nologo=true&seed=${ev.seed}`;
+  document.getElementById('sheet-art').innerHTML = evidenceArtSvg(ev);
   document.getElementById('sheet-title').textContent = ev.title;
   document.getElementById('sheet-text').textContent = ev.text;
   const cluesEl = document.getElementById('sheet-clues');

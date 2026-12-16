@@ -66,8 +66,8 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: node .github/scripts/agent.mjs
 
-      - name: Post Build Summary to Issue
-        if: always()
+      - name: Post Failure Summary to Issue
+        if: failure()
         uses: actions/github-script@v7
         with:
           script: |
@@ -112,3 +112,34 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Checkout latest build log
+        uses: actions/checkout@v4
+
+      - name: Post Live Link & Screenshot to Issue
+        uses: actions/github-script@v7
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        with:
+          script: |
+            const fs = require('fs');
+            const summary = fs.existsSync('build-log.md') ? fs.readFileSync('build-log.md', 'utf8') : '';
+            const pageUrl = process.env.PAGE_URL || '';
+            const branch = process.env.GITHUB_REF_NAME || 'main';
+            const runId = process.env.GITHUB_RUN_ID || Date.now();
+            const imgUrl = `https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${branch}/preview.png?v=${runId}`;
+
+            const parts = [summary.trim()];
+            if (pageUrl) {
+              parts.push(`🌐 **קישור חי לאפליקציה:** ${pageUrl}`);
+            }
+            if (fs.existsSync('preview.png')) {
+              parts.push(`📱 **תצוגה מקדימה במובייל:**\n\n![Mobile Preview](${imgUrl})`);
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              body: parts.filter(Boolean).join('\n\n')
+            });

@@ -4,70 +4,132 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ColdCase 2.0 - תיק #409</title>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Heebo:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="case-header">
-        <div class="header-banner">
-            <img src="https://image.pollinations.ai/prompt/rain-slicked%20Tel%20Aviv%20museum%20gallery%20at%20night%20glowing%20empty%20vault%20noir%20cinematic?width=600&height=360&nologo=true&seed=409" alt="זירת פשע" class="banner-img">
-            <div class="banner-overlay">
-                <div class="confidence-gauge">
-                    <div class="gauge-label">מד ודאות ראייתית</div>
-                    <div class="gauge-track"><div class="gauge-fill" style="width: 0%"></div></div>
-                    <div class="gauge-value">0%</div>
-                </div>
-                <h1 class="case-title">תיק #409 — הלילה שבו נעלם היהלום הכחול</h1>
-                <div class="case-subtitle">חוקר בכיר - יחידת פשעי אמנות</div>
+    <header class="top-hud">
+        <div class="hud-left">
+            <button class="hud-btn" id="case-selector-btn"><i data-lucide="folder"></i> תיק #409</button>
+        </div>
+        <div class="hud-center">
+            <h1 class="case-title" id="case-title">תיק #409 — הלילה שבו נעלם היהלום הכחול</h1>
+            <div class="evidence-progress">
+                <div class="progress-label">ראיות שנאספו</div>
+                <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+                <div class="progress-value" id="progress-value">0%</div>
             </div>
         </div>
-        <button id="key-evidence-toggle" class="interaction-btn"><i data-lucide="filter"></i> ראיות מפתח</button>
+        <div class="hud-right">
+            <button class="hud-btn" id="menu-btn"><i data-lucide="menu"></i></button>
+        </div>
     </header>
 
-    <main>
-        <section id="timeline-container" class="timeline-container"></section>
+    <div class="hero-banner-wrap">
+        <img src="https://image.pollinations.ai/prompt/rain-slicked%20Tel%20Aviv%20museum%20gallery%20at%20night%20glowing%20empty%20vault%20noir%20cinematic?width=600&height=360&nologo=true&seed=409" alt="זירת פשע" class="hero-banner">
+        <div class="hero-overlay">
+            <span class="hero-tag">סודי ביותר</span>
+            <h2 class="hero-title" id="hero-title">תיק #409 — הלילה שבו נעלם היהלום הכחול</h2>
+        </div>
+    </div>
 
-        <section id="evidence-grid" class="evidence-grid"></section>
+    <nav class="bottom-tab-bar">
+        <button class="tab-btn active" data-tab="evidence" id="tab-evidence"><i data-lucide="file-text"></i><span>ראיות</span></button>
+        <button class="tab-btn" data-tab="suspects" id="tab-suspects"><i data-lucide="users"></i><span>חשודים</span></button>
+        <button class="tab-btn" data-tab="timeline" id="tab-timeline"><i data-lucide="clock"></i><span>ציר זמן</span></button>
+        <button class="tab-btn" data-tab="solve" id="tab-solve"><i data-lucide="gavel"></i><span>הכרעה</span></button>
+    </nav>
 
-        <aside id="suspect-list" class="suspect-list">
-            <h2><i data-lucide="user"></i> החשודים</h2>
-        </aside>
-
-        <section id="interrogation-panel" class="interrogation-panel hidden-content">
-            <div class="interrogation-header">
-                <h2><i data-lucide="mic"></i> חדר חקירה</h2>
-                <div class="pulse-monitor">
-                    <div class="pulse-label">מד לחץ</div>
-                    <div class="pulse-bar"><div class="pulse-fill" style="width: 0%"></div></div>
-                    <div class="pulse-value">0</div>
-                </div>
+    <div class="page-container">
+        <section id="page-evidence" class="page active">
+            <div class="filter-bar">
+                <button class="filter-pill active" data-filter="all">הכל</button>
+                <button class="filter-pill" data-filter="new">חדש</button>
+                <button class="filter-pill" data-filter="scanned">נסרק</button>
+                <button class="filter-pill" data-filter="contradiction">סותר אליבי</button>
             </div>
-            <div id="interrogation-content" class="rtl-text">בחר חשוד וראיה כדי להתחיל חקירה.</div>
+            <div id="evidence-grid" class="evidence-grid"></div>
         </section>
 
-        <div id="indictment-form" class="indictment-form hidden-content">
-            <h2><i data-lucide="gavel"></i> הגש אישום סופי</h2>
-            <select id="culprit-select" class="case-card">
-                <option value="">בחר חשוד</option>
-                <option value="curator">אוצר הגלריה</option>
-                <option value="guard">מאבטח לילה</option>
-                <option value="collector">אספן אמנות</option>
-                <option value="technician">טכנאי מערכות ראשי</option>
-            </select>
-            <select id="motive-select" class="case-card">
-                <option value="">בחר מוטיבציה</option>
-                <option value="theft">גניבת יהלום למכירה בשוק השחור</option>
-                <option value="revenge">נקמה</option>
-                <option value="sabotage">השבתת מערכת</option>
-            </select>
-            <div class="case-card rtl-text">
-                <label>בחר ראיה מפתח:</label>
-                <input type="text" id="evidence-input" class="case-card" placeholder="הקלד ראיה...">
+        <section id="page-suspects" class="page hidden">
+            <div class="suspect-selector" id="suspect-selector"></div>
+            <div id="suspect-dossier" class="suspect-dossier">
+                <div class="dossier-empty">בחר חשוד לתיק התיק</div>
             </div>
-            <button id="submit-indictment" class="interaction-btn">הגיש אישום</button>
+        </section>
+
+        <section id="page-timeline" class="page hidden">
+            <div id="timeline-container" class="timeline-container"></div>
+        </section>
+
+        <section id="page-solve" class="page hidden">
+            <div class="indictment-form">
+                <h2><i data-lucide="user-check"></i> בחר חשוד</h2>
+                <select id="culprit-select" class="form-select">
+                    <option value="">בחר חשוד</option>
+                </select>
+                <h2><i data-lucide="file-text"></i> בחר ראיה מכרעת</h2>
+                <select id="evidence-select" class="form-select">
+                    <option value="">בחר ראיה</option>
+                </select>
+                <h2><i data-lucide="target"></i> בחר מניע</h2>
+                <select id="motive-select" class="form-select">
+                    <option value="">בחר מניע</option>
+                </select>
+                <button class="interaction-btn" id="submit-indictment">הגש אישום</button>
+            </div>
+            <div id="verdict-screen" class="verdict-screen hidden">
+                <div class="verdict-stamp-wrap">
+                    <div class="verdict-stamp" id="verdict-stamp">אשם</div>
+                </div>
+                <h2 id="verdict-title"></h2>
+                <div class="verdict-details rtl-text" id="verdict-details"></div>
+                <button class="interaction-btn" id="reset-game">שחק שוב</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="bottom-sheet" class="bottom-sheet hidden">
+        <div class="sheet-handle"></div>
+        <div class="sheet-content">
+            <button class="sheet-close" id="sheet-close"><i data-lucide="x"></i></button>
+            <div class="sheet-art-wrap">
+                <img id="sheet-art" src="" alt="ראיה" class="sheet-art">
+                <div class="sheet-stamp">סודי ביותר</div>
+            </div>
+            <h2 id="sheet-title" class="sheet-title"></h2>
+            <p id="sheet-text" class="sheet-text"></p>
+            <div class="sheet-actions">
+                <button class="interaction-btn" id="btn-forensic">סריקה פורנזית</button>
+                <button class="interaction-btn outline" id="btn-confront">הטח ראיה בחשוד</button>
+            </div>
+            <div id="sheet-clues" class="sheet-clues hidden"></div>
         </div>
-    </main>
+    </div>
+
+    <div id="interrogation-drawer" class="interrogation-drawer hidden">
+        <div class="drawer-header">
+            <h3><i data-lucide="mic"></i> חדר חקירה</h3>
+            <button class="drawer-close" id="drawer-close"><i data-lucide="x"></i></button>
+        </div>
+        <div class="pulse-monitor">
+            <div class="pulse-label">מד לחץ</div>
+            <div class="pulse-bar"><div class="pulse-fill" id="pulse-fill" style="width: 0%"></div></div>
+            <div class="pulse-value" id="pulse-value">0 BPM</div>
+        </div>
+        <div class="drawer-alibi">
+            <h4>אליבי נוכחי</h4>
+            <p class="rtl-text" id="drawer-alibi-text"></p>
+        </div>
+        <div class="drawer-clues">
+            <h4>הטח ראיה</h4>
+            <div id="drawer-clues-list" class="clue-chips"></div>
+        </div>
+        <div id="drawer-result" class="drawer-result hidden"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
 
     <script src="app.js" defer></script>
 </body>

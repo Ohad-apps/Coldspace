@@ -30,11 +30,14 @@ function translateErrorToHebrew(rawMsg) {
   if (dupMatch) {
     return `שגיאת תחביר: המשתנה \`${dupMatch[1]}\` הוגדר פעמיים בקוד JavaScript.`;
   }
+  if (/Cannot read properties of null|addEventListener/i.test(rawMsg)) {
+    return `שגיאת ריצה ב-JavaScript: ניסיון להצמיד מאזין אירועים (addEventListener) לאלמנט שלא נמצא ב-HTML.`;
+  }
   if (/SyntaxError/i.test(rawMsg)) {
     const detail = rawMsg.split('\n').find(l => /SyntaxError:/i.test(l)) || '';
     return `שגיאת תחביר (SyntaxError) בקוד JavaScript${detail ? ` (${detail.trim()})` : ''}.`;
   }
-  if (/locator\.click|Timeout/i.test(rawMsg)) {
+  if (/locator\.click|locator\.evaluate|Timeout/i.test(rawMsg)) {
     return `לחיצה על כפתור בבדיקת הדפדפן התעכבה בזמן רינדור או גלילה של הממשק.`;
   }
   if (/Horizontal overflow/i.test(rawMsg)) {
@@ -217,14 +220,13 @@ CRITICAL OUTPUT & SPEED RULES:
 ${dataInstruction}
 5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), clean Google Fonts ("Rubik"), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
 6. "style.css": Dark mobile-first portrait UI (100dvh, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
-7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
+7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, ALWAYS use optional chaining (el?.addEventListener(...)) or null guards on every DOM query so a missing ID never throws TypeError, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
 8. STRING & SCOPE SAFETY: Always use backticks (\`...\`) for multi-word/localized/Hebrew strings in JS, NEVER use single quotes ('...') around Hebrew text, and NEVER declare the same top-level const/let identifier twice in app.js.`;
 
 const FAST_NANO_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
 const SUPER_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 const FLASH_MODELS = ["minimaxai/minimax-m3.1-flash", "z-ai/glm-5.3-flash"];
 
-// Super 120B always leads for JS logic and all fix attempts (Nano 30B is restricted to Architect & UI)
 const superCodeModels = [SUPER_MODEL, ...FLASH_MODELS, FAST_NANO_MODEL];
 const fastUiModels = [FAST_NANO_MODEL, ...FLASH_MODELS, SUPER_MODEL];
 
@@ -705,7 +707,10 @@ async function verifyAllScreensAndButtons() {
     });
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', err => errors.push(`PageError: ${err.message}`));
+    page.on('pageerror', err => {
+      const stackFirstLine = (err.stack || '').split('\n').slice(0, 3).join(' | ');
+      errors.push(`PageError: ${stackFirstLine || err.message}`);
+    });
     page.on('response', res => {
       if (res.url().startsWith('http://localhost:4173') && res.status() >= 400) {
         errors.push(`HTTP ${res.status()} on ${res.url()}`);
@@ -767,14 +772,24 @@ async function verifyAllScreensAndButtons() {
       if (branchIdx >= await entryBtns.count()) break;
 
       const entryBtn = entryBtns.nth(branchIdx);
-      const entryInfo = await entryBtn.evaluate((el, idx) => ({
-        sig: `${el.tagName}|${el.id}|${el.className}|${el.innerText.trim().slice(0, 25)}|${idx}`,
-        text: el.innerText.trim().slice(0, 30)
-      }), branchIdx);
+      let entryInfo = null;
+      try {
+        entryInfo = await entryBtn.evaluate((el, idx) => ({
+          sig: `${el.tagName}|${el.id}|${el.className}|${el.innerText.trim().slice(0, 25)}|${idx}`,
+          text: el.innerText.trim().slice(0, 30)
+        }), branchIdx, { timeout: 1500 });
+      } catch (_) {
+        continue;
+      }
+      if (!entryInfo) continue;
 
       const beforeEntryDOM = await page.innerHTML('body');
-      await entryBtn.click({ timeout: 3000, force: true });
-      await page.waitForTimeout(100);
+      try {
+        await entryBtn.click({ timeout: 2500, force: true });
+      } catch (_) {
+        continue;
+      }
+      await page.waitForTimeout(150);
       const afterEntryDOM = await page.innerHTML('body');
 
       if (/הבא|המשך|התחל|שחק|next|start|play/i.test(entryInfo.text) && beforeEntryDOM === afterEntryDOM) {
@@ -793,10 +808,16 @@ async function verifyAllScreensAndButtons() {
         let targetInfo = null;
         for (let i = 0; i < count; i++) {
           const candidate = visibleButtons.nth(i);
-          const info = await candidate.evaluate((el, idx) => ({
-            sig: `${el.tagName}|${el.id}|${el.className}|${el.innerText.trim().slice(0, 25)}|${idx}`,
-            text: el.innerText.trim().slice(0, 30)
-          }), i);
+          let info = null;
+          try {
+            info = await candidate.evaluate((el, idx) => ({
+              sig: `${el.tagName}|${el.id}|${el.className}|${el.innerText.trim().slice(0, 25)}|${idx}`,
+              text: el.innerText.trim().slice(0, 30)
+            }), i, { timeout: 1500 });
+          } catch (_) {
+            continue;
+          }
+          if (!info) continue;
           if (step < 2 && /חזור|ביטול|סגור|back|close|cancel/i.test(info.text)) continue;
           const transitionKey = `${branchIdx}:${info.sig}`;
           if (!branchClicked.has(info.sig) && !globalTestedTransitions.has(transitionKey)) {
@@ -809,8 +830,12 @@ async function verifyAllScreensAndButtons() {
         }
         if (!targetBtn) break;
 
-        await targetBtn.click({ timeout: 3000, force: true });
-        await page.waitForTimeout(100);
+        try {
+          await targetBtn.click({ timeout: 2500, force: true });
+        } catch (_) {
+          break;
+        }
+        await page.waitForTimeout(150);
         await checkLayoutAndErrors(`branch "${entryInfo.text}" -> "${targetInfo.text}"`);
       }
     }

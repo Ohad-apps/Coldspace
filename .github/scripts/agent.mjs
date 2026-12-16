@@ -136,6 +136,10 @@ function sanitizeJsStringNewlines(code) {
         out += "\\'";
         continue;
       }
+      if (quote === '"' && ch === '"' && i > 0 && /[\u0590-\u05FF]/.test(code[i - 1]) && /[\u0590-\u05FF]/.test(next || '')) {
+        out += '\\"';
+        continue;
+      }
       if (ch === quote) {
         quote = null;
       }
@@ -221,7 +225,7 @@ ${dataInstruction}
 5. "index.html": Semantic HTML5 matching issue language (dir="rtl" lang="he" for Hebrew), clean Google Fonts ("Rubik"), style.css + app.js (defer), initial landing view/button visible immediately (display: flex/block, opacity: 1).
 6. "style.css": Dark mobile-first portrait UI (100dvh, zero horizontal overflow, pointer-events: none on overlay wrappers with pointer-events: auto on buttons, display: none on hidden modals).
 7. "app.js": Non-blocking requestAnimationFrame/async logic, initialize all state objects before loop, ALWAYS use optional chaining (el?.addEventListener(...)) or null guards on every DOM query so a missing ID never throws TypeError, support PointerEvents & TouchEvents, zero dead buttons, never use alert()/confirm()/prompt().
-8. STRING & SCOPE SAFETY: Always use backticks (\`...\`) for multi-word/localized/Hebrew strings in JS, NEVER use single quotes ('...') around Hebrew text, and NEVER declare the same top-level const/let identifier twice in app.js.`;
+8. STRING & SCOPE SAFETY: Always use backticks (\`...\`) for multi-word/localized/Hebrew strings in JS, NEVER use single quotes ('...') or unescaped double quotes around Hebrew text/acronyms, and NEVER declare the same top-level const/let identifier twice in app.js.`;
 
 const FAST_NANO_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
 const SUPER_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
@@ -686,10 +690,15 @@ async function verifyAllScreensAndButtons() {
         throw new Error(`Subpath bug in ${entry.name}: Use './data.json' instead of '/data.json'.`);
       }
       const isModule = /\b(import|export)\b/.test(jsSource);
-      if (isModule) {
-        execFileSync(process.execPath, ['--check', '--input-type=module'], { input: jsSource, stdio: 'pipe' });
-      } else {
-        execFileSync(process.execPath, ['--check', entry.name], { stdio: 'pipe' });
+      try {
+        if (isModule) {
+          execFileSync(process.execPath, ['--check', '--input-type=module'], { input: jsSource, stdio: 'pipe' });
+        } else {
+          execFileSync(process.execPath, ['--check', entry.name], { stdio: 'pipe' });
+        }
+      } catch (syntaxErr) {
+        const stderr = syntaxErr.stderr ? syntaxErr.stderr.toString('utf8').trim() : syntaxErr.message;
+        throw new Error(`SyntaxError in ${entry.name}:\n${stderr}`);
       }
     }
   }

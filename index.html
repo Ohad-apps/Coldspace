@@ -3,83 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ColdCase - תיק #409</title>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+    <title>ColdCase 2.0 - תיק #409</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="case-header">
-        <h1>תיק #409 — הלילה שבו נעלם היהלום הכחול</h1>
-        <button id="key-evidence-toggle" class="interaction-btn">ראיות מפתח</button>
+        <div class="header-banner">
+            <img src="https://image.pollinations.ai/prompt/rain-slicked%20Tel%20Aviv%20museum%20gallery%20at%20night%20glowing%20empty%20vault%20noir%20cinematic?width=600&height=360&nologo=true&seed=409" alt="זירת פשע" class="banner-img">
+            <div class="banner-overlay">
+                <div class="confidence-gauge">
+                    <div class="gauge-label">מד ודאות ראייתית</div>
+                    <div class="gauge-track"><div class="gauge-fill" style="width: 0%"></div></div>
+                    <div class="gauge-value">0%</div>
+                </div>
+                <h1 class="case-title">תיק #409 — הלילה שבו נעלם היהלום הכחול</h1>
+                <div class="case-subtitle">חוקר בכיר - יחידת פשעי אמנות</div>
+            </div>
+        </div>
+        <button id="key-evidence-toggle" class="interaction-btn"><i data-lucide="filter"></i> ראיות מפתח</button>
     </header>
 
     <main>
-        <section id="timeline-container" class="timeline-container">
-            <div class="timeline-item">21:00 - תחילת האירוע</div>
-            <div class="timeline-item">21:05 - הכוח נכבה</div>
-            <div class="timeline-item">21:08 - דיווח ראשוני על העלמות היהלום</div>
-            <div class="timeline-item">21:12 - בדיקת מצלמות אבטחה</div>
-            <div class="timeline-item">21:15 - גישה לקלפי מפתחות</div>
-            <div class="timeline-item">21:20 - שיחת טלפון חשודה</div>
-            <div class="timeline-item">21:30 - חשד ראשוני במערכת</div>
-            <div class="timeline-item">03:00 - סיום החקירה</div>
-        </section>
+        <section id="timeline-container" class="timeline-container"></section>
 
-        <section id="evidence-grid" class="evidence-grid">
-            <div class="evidence-item case-card">תמונה ממצלמת אבטחה - 21:08</div>
-            <div class="evidence-item case-card">הודעת צ'ט מפוגרת - "לא האמנתם לי"</div>
-            <div class="evidence-item case-card">קבלות חנייה - 21:00</div>
-            <div class="evidence-item case-card">אישור גישה - 21:15</div>
-            <div class="evidence-item case-card">דוח מעבדה - חומצה</div>
-            <div class="evidence-item case-card">תצלום רגליים - 21:25</div>
-        </section>
+        <section id="evidence-grid" class="evidence-grid"></section>
 
         <aside id="suspect-list" class="suspect-list">
-            <h2>החשודים</h2>
-            <div class="suspect-card case-card">
-                <h3>מנהל הגלריה</h3>
-                <p class="alibi-status">אמת</p>
-                <p>חשד: מוטיבציה - קיצוץ תקציב</p>
-            </div>
-            <div class="suspect-card case-card">
-                <h3>מאבטח הלילה</h3>
-                <p class="alibi-status">חשוד</p>
-                <p>חשד: גישה לא מורשית</p>
-            </div>
-            <div class="suspect-card case-card">
-                <h3>אוסף האמנות</h3>
-                <p class="alibi-status">אמת</p>
-                <p>חשד: שוד אמנות</p>
-            </div>
-            <div class="suspect-card case-card">
-                <h3>טכנאי מערכות</h3>
-                <p class="alibi-status">חשוד</p>
-                <p>חשד: השבתת מערכת</p>
-            </div>
+            <h2><i data-lucide="user"></i> החשודים</h2>
         </aside>
 
-        <section id="interrogation-panel" class="interrogation-panel">
-            <h2>שאלת חקירה</h2>
-            <div class="evidence-item case-card">הצג ראיה כדי לאתגר את החשוד</div>
+        <section id="interrogation-panel" class="interrogation-panel hidden-content">
+            <div class="interrogation-header">
+                <h2><i data-lucide="mic"></i> חדר חקירה</h2>
+                <div class="pulse-monitor">
+                    <div class="pulse-label">מד לחץ</div>
+                    <div class="pulse-bar"><div class="pulse-fill" style="width: 0%"></div></div>
+                    <div class="pulse-value">0</div>
+                </div>
+            </div>
+            <div id="interrogation-content" class="rtl-text">בחר חשוד וראיה כדי להתחיל חקירה.</div>
         </section>
 
         <div id="indictment-form" class="indictment-form hidden-content">
-            <h2>הגיש אישום סופי</h2>
+            <h2><i data-lucide="gavel"></i> הגש אישום סופי</h2>
             <select id="culprit-select" class="case-card">
                 <option value="">בחר חשוד</option>
-                <option value="curator">מנהל הגלריה</option>
-                <option value="guard">מאבטח הלילה</option>
-                <option value="collector">אוסף האמנות</option>
-                <option value="technician">טכנאי מערכות</option>
+                <option value="curator">אוצר הגלריה</option>
+                <option value="guard">מאבטח לילה</option>
+                <option value="collector">אספן אמנות</option>
+                <option value="technician">טכנאי מערכות ראשי</option>
             </select>
             <select id="motive-select" class="case-card">
                 <option value="">בחר מוטיבציה</option>
-                <option value="budget">קיצוץ תקציב</option>
-                <option value="theft">שוד אמנות</option>
+                <option value="theft">גניבת יהלום למכירה בשוק השחור</option>
                 <option value="revenge">נקמה</option>
                 <option value="sabotage">השבתת מערכת</option>
             </select>
-            <div id="evidence-select" class="case-card">
+            <div class="case-card rtl-text">
                 <label>בחר ראיה מפתח:</label>
                 <input type="text" id="evidence-input" class="case-card" placeholder="הקלד ראיה...">
             </div>

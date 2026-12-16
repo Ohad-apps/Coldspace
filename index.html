@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColdCase - תיק #409</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="case-header">
+        <h1>תיק #409 — הלילה שבו נעלם היהלום הכחול</h1>
+        <button id="key-evidence-toggle" class="interaction-btn">ראיות מפתח</button>
+    </header>
+
+    <main>
+        <section id="timeline-container" class="timeline-container">
+            <div class="timeline-item">21:00 - תחילת האירוע</div>
+            <div class="timeline-item">21:05 - הכוח נכבה</div>
+            <div class="timeline-item">21:08 - דיווח ראשוני על העלמות היהלום</div>
+            <div class="timeline-item">21:12 - בדיקת מצלמות אבטחה</div>
+            <div class="timeline-item">21:15 - גישה לקלפי מפתחות</div>
+            <div class="timeline-item">21:20 - שיחת טלפון חשודה</div>
+            <div class="timeline-item">21:30 - חשד ראשוני במערכת</div>
+            <div class="timeline-item">03:00 - סיום החקירה</div>
+        </section>
+
+        <section id="evidence-grid" class="evidence-grid">
+            <div class="evidence-item case-card">תמונה ממצלמת אבטחה - 21:08</div>
+            <div class="evidence-item case-card">הודעת צ'ט מפוגרת - "לא האמנתם לי"</div>
+            <div class="evidence-item case-card">קבלות חנייה - 21:00</div>
+            <div class="evidence-item case-card">אישור גישה - 21:15</div>
+            <div class="evidence-item case-card">דוח מעבדה - חומצה</div>
+            <div class="evidence-item case-card">תצלום רגליים - 21:25</div>
+        </section>
+
+        <aside id="suspect-list" class="suspect-list">
+            <h2>החשודים</h2>
+            <div class="suspect-card case-card">
+                <h3>מנהל הגלריה</h3>
+                <p class="alibi-status">אמת</p>
+                <p>חשד: מוטיבציה - קיצוץ תקציב</p>
+            </div>
+            <div class="suspect-card case-card">
+                <h3>מאבטח הלילה</h3>
+                <p class="alibi-status">חשוד</p>
+                <p>חשד: גישה לא מורשית</p>
+            </div>
+            <div class="suspect-card case-card">
+                <h3>אוסף האמנות</h3>
+                <p class="alibi-status">אמת</p>
+                <p>חשד: שוד אמנות</p>
+            </div>
+            <div class="suspect-card case-card">
+                <h3>טכנאי מערכות</h3>
+                <p class="alibi-status">חשוד</p>
+                <p>חשד: השבתת מערכת</p>
+            </div>
+        </aside>
+
+        <section id="interrogation-panel" class="interrogation-panel">
+            <h2>שאלת חקירה</h2>
+            <div class="evidence-item case-card">הצג ראיה כדי לאתגר את החשוד</div>
+        </section>
+
+        <div id="indictment-form" class="indictment-form hidden-content">
+            <h2>הגיש אישום סופי</h2>
+            <select id="culprit-select" class="case-card">
+                <option value="">בחר חשוד</option>
+                <option value="curator">מנהל הגלריה</option>
+                <option value="guard">מאבטח הלילה</option>
+                <option value="collector">אוסף האמנות</option>
+                <option value="technician">טכנאי מערכות</option>
+            </select>
+            <select id="motive-select" class="case-card">
+                <option value="">בחר מוטיבציה</option>
+                <option value="budget">קיצוץ תקציב</option>
+                <option value="theft">שוד אמנות</option>
+                <option value="revenge">נקמה</option>
+                <option value="sabotage">השבתת מערכת</option>
+            </select>
+            <div id="evidence-select" class="case-card">
+                <label>בחר ראיה מפתח:</label>
+                <input type="text" id="evidence-input" class="case-card" placeholder="הקלד ראיה...">
+            </div>
+            <button id="submit-indictment" class="interaction-btn">הגיש אישום</button>
+        </div>
+    </main>
+
+    <script src="app.js" defer></script>
+</body>
+</html>

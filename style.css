@@ -1,0 +1,193 @@
+:root {
+    --bg: #0a0a0a;
+    --text: #e0e0e0;
+    --accent: #00f3ff;
+    --error: #ff4d4d;
+    --success: #4dff96;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rubik', sans-serif;
+    direction: rtl;
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: manipulation;
+}
+
+.case-header {
+    padding: 1rem;
+    background: rgba(10, 10, 10, 0.8);
+    border-bottom: 1px solid var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.case-header h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--accent);
+    text-align: right;
+}
+
+.interaction-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: opacity 0.2s;
+    pointer-events: auto;
+}
+
+.interaction-btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.timeline-container {
+    padding: 1rem;
+    max-height: 60vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    border-top: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+}
+
+.timeline-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    text-align: right;
+    border-left: 3px solid var(--accent);
+}
+
+.evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.evidence-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--accent);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.evidence-item:hover {
+    transform: scale(1.02);
+}
+
+.evidence-item.case-card {
+    font-size: 0.95rem;
+    color: var(--accent);
+}
+
+.suspect-list {
+    padding: 1rem;
+    max-height: 40vh;
+    overflow-y: auto;
+    border-top: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+}
+
+.suspect-list h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: var(--accent);
+}
+
+.suspect-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--accent);
+}
+
+.suspect-card h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+    color: var(--accent);
+}
+
+.alibi-status {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--error);
+    color: var(--bg);
+    border-radius: 0.3rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.interrogation-panel {
+    padding: 1rem;
+    max-height: 30vh;
+    overflow-y: auto;
+    border-top: 1px solid var(--accent);
+}
+
+.interrogation-panel .evidence-item {
+    cursor: default;
+    color: var(--text);
+}
+
+.indictment-form {
+    padding: 1rem;
+    background: rgba(10, 10, 10, 0.9);
+    border-top: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.indictment-form .case-card {
+    width: 100%;
+}
+
+.hidden-content {
+    display: none;
+}
+
+.rtl-text {
+    text-align: right;
+}
+
+.dark-mode {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Touch-friendly states */
+.interaction-btn:active {
+    opacity: 0.8;
+}
+
+.evidence-item:active {
+    transform: scale(0.98);
+}
+
+.suspect-card:active {
+    transform: scale(0.98);
+}
